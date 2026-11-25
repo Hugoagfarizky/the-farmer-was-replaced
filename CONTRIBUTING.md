@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -File sync.ps1
 2. Commit dengan pesan yang jelas.
 3. Buka pull request ke `main`, jelaskan **apa** dan **kenapa**.
 
-Untuk masalah keamanan, ikuti `SECURITY.md`, jangan buka issue publik.
+Untuk laporan bug, buka issue dengan langkah reproduksi dan versi game. Jangan membuka issue publik untuk masalah sensitif; hubungi pemelihara lewat [profil GitHub Hugoagfarizky](https://github.com/Hugoagfarizky).
 
 ## Lisensi
 
