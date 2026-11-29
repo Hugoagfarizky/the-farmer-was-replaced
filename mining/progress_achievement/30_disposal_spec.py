@@ -98,7 +98,7 @@ def dig_shafts(k):
 		for x in range(0, n, 4):
 			if spot % d == k:
 				shaft_goto(x, y)
-				while get_ground_type() != Grounds.Dynamite or get_pos_z() > limit:
+				while (get_ground_type() != Grounds.Dynamite or get_pos_z() > limit) and get_ground_type() != Grounds.Bedrock:
 					dig()
 				if k == 0:
 					quick_print("  shaft", x, y, "reached z", get_pos_z())
