@@ -133,12 +133,14 @@ def scan(k, zf):
 def offset(a, b):
 	return (a - b + n // 2) % n - n // 2
 
-# Places one FILL block on each tile in `tiles`.
+# Places one FILL block on each tile in `tiles`, and returns the tiles where place() failed.
 def place_tiles(tiles):
+	failed = []
 	for t in tiles:
 		goto(t % n, t // n)
-		place(FILL)
-	return []
+		if not place(FILL):
+			failed.append(t)
+	return failed
 
 # Splits the tiles into one chunk per drone and places them all at once.
 def place_batch(tiles):
@@ -165,9 +167,41 @@ def place_batch(tiles):
 			else:
 				drones.append(dr)
 		k += chunk
-	place_tiles(mine)
+	failed = place_tiles(mine)
 	for dr in drones:
-		wait_for(dr)
+		for t in wait_for(dr):
+			failed.append(t)
+	if len(failed) > 0:
+		quick_print("  place failed on", len(failed), "tiles, first at", failed[0] % n, failed[0] // n, "ground", get_ground_type())
+
+# Checks every tile of the pyramid square against a complete pyramid. arg is [cx, cy, levels, zf].
+# Returns [tile, height, target] for each tile that doesn't match.
+def verify(k, arg):
+	cx = arg[0]
+	cy = arg[1]
+	levels = arg[2]
+	zf = arg[3]
+	out = []
+	spot = 0
+	for dy in range(-(levels - 1), levels):
+		for dx in range(-(levels - 1), levels):
+			if spot % d == k:
+				goto((cx + dx) % n, (cy + dy) % n)
+				r = dx
+				if r < 0:
+					r = -r
+				ry = dy
+				if ry < 0:
+					ry = -ry
+				if ry > r:
+					r = ry
+				need = zf + levels - r
+				if get_pos_z() != need:
+					out.append(get_pos_y() * n + get_pos_x())
+					out.append(get_pos_z())
+					out.append(need)
+			spot += 1
+	return out
 
 # One round: find a pyramid, expose it, fill its holes, and harvest the sunflower.
 # Returns the side length of the pyramid, or 0 when none was restored.
@@ -284,6 +318,13 @@ def one_pyramid():
 					todo.append(t)
 		place_batch(todo)
 
+	wrong = run_all(verify, [cx, cy, levels, zf])
+	if len(wrong) > 0:
+		quick_print("  tiles that don't match a full pyramid:", len(wrong) // 3)
+		k = 0
+		while k < len(wrong) and k < 30:
+			quick_print("    at", wrong[k] % n, wrong[k] // n, "height", wrong[k + 1] - zf, "should be", wrong[k + 2] - zf)
+			k += 3
 	goto(cx, cy)
 	power = num_items(Items.Power)
 	for i in range(100):
