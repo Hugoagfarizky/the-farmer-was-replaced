@@ -1,4 +1,4 @@
-# Achievement: Bamboo Farmer (farm a lot of bamboo).
+# Achievement: Bamboo Farmer (harvest 1,000 bamboo).
 # Bamboo grows 1 block per second, but stops at each fruit until the fruit is plucked.
 # It grows no higher than its third fruit, and harvesting it whole pays the square of its height.
 #
