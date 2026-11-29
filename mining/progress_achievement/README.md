@@ -38,10 +38,10 @@ Each file is named after its achievement, with its place in the order in front, 
 | 28 | `28_dynamite_miner` | Dynamite Miner | Mine 1,000 dynamite. | Dynamite | Earned |
 | 29 | `29_dynamite_disposal` | Dynamite Disposal | Dig up all duds in a dynamite stratum. | Dynamite | Earned |
 | 30 | `30_disposal_spec` | Dynamite Disposal Specialist | Dig up all duds in a dynamite stratum on a 32x32 farm at -600 z or lower. | Dynamite | Earned |
-| 31 | `31_pyramid` | Pyramid | Find and restore a pyramid. | Pyramid | |
-| 32 | `32_egyptologist` | Egyptologist | Find and restore 200 pyramids. | Pyramid | |
-| 33 | `33_great_pyramid` | Great Pyramid | Find and restore a pyramid with a 29x29 base. | Pyramid | |
-| 34 | `34_colorful_pyramid` | Colorful Pyramid | Restore a pyramid using colored blocks. | Pyramid, Colorful Blocks | |
+| 31 | `31_pyramid` | Pyramid | Find and restore a pyramid. | Pyramid | Code ready |
+| 32 | `32_egyptologist` | Egyptologist | Find and restore 200 pyramids. | Pyramid | Code ready |
+| 33 | `33_great_pyramid` | Great Pyramid | Find and restore a pyramid with a 29x29 base. | Pyramid | Code ready |
+| 34 | `34_colorful_pyramid` | Colorful Pyramid | Restore a pyramid using colored blocks. | Pyramid, Colorful Blocks | Code ready |
 | 35 | `35_treasure_map` | Treasure Map | Use a map to find the treasure. | Treasure Map | |
 | 36 | `36_big_treasure` | Big Treasure | Use 200 treasure maps to find the treasure. | Treasure Map | |
 | 37 | `37_treasure_master` | Treasure Map Master | Find the treasure without moving over the same block twice. | Treasure Map | |
