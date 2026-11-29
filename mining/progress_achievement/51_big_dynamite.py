@@ -26,7 +26,7 @@ def band_rows(k):
 		return n - h * (d - 1)
 	return h
 
-# Phase 1: lower the farm to the next dynamite stratum at -600 or lower.
+# Phase 1: lower the farm to the next dynamite stratum.
 # Every stratum counts, at any depth.
 limit = 0
 
@@ -336,7 +336,8 @@ def dig_batch(tiles):
 
 # Endgame: list every placement of live dynamite on the frontier (unknown tiles next to a number)
 # that fits all the numbers, and count how often each tile is live. Returns [frontier, counts, total],
-# or None when the frontier is too big to list.
+# or None when the frontier is too big to list. The listing stops after CAP placements. Then the counts
+# are only a sample: they still rank the risk, but a count of 0 no longer proves a tile safe.
 def frontier(nb, state, num):
 	cells = []
 	seen = set()
@@ -352,8 +353,10 @@ def frontier(nb, state, num):
 						cells.append(j)
 	return [cells, cons]
 
+CAP = 20000
+
 def place_rec(k, cells, cell_cons, cons, alive, free, val, cnt, total):
-	if total[0] > 20000:
+	if total[0] >= CAP:
 		return
 	if k == len(cells):
 		total[0] += 1
@@ -458,20 +461,20 @@ def solve():
 						cells = ef[0]
 						cnt = ef[1]
 						tot = ef[2]
+						# Only a complete listing proves anything. A cut-off one is just used to rank the guess.
+						full = tot < CAP
 						best = None
 						bp = 2.0
+						sure = False
 						for t in range(len(cells)):
-							if cnt[t] == 0:
+							if full and cnt[t] == 0:
 								state[cells[t]] = 3
-							elif cnt[t] == tot:
+								sure = True
+							elif full and cnt[t] == tot:
 								state[cells[t]] = 2
 							elif cnt[t] / tot < bp:
 								bp = cnt[t] / tot
 								best = cells[t]
-						sure = False
-						for t in range(len(cells)):
-							if cnt[t] == 0:
-								sure = True
 						if not sure:
 							# A tile away from every number is a guess of about 15%, which beats a risky frontier tile.
 							g = guess(nb, state, num)

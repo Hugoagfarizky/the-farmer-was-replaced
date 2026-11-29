@@ -1,12 +1,17 @@
 # Achievement: Dynamite Disposal Specialist (dig up all duds in a dynamite stratum on a 32x32 farm
 # at -600 z or lower).
-# Same Minesweeper solver as 28 and 29, on the full farm. Until you stop it:
+# A dynamite stratum is Minesweeper: digging a dud shows the soot under it, and measure() on the soot
+# counts the live dynamite among its 8 neighbors. Digging live dynamite blows up the whole stratum.
+# Until you stop it:
 #   1. Every drone digs straight shafts on a 4x4 grid down to the first dynamite at -600 or lower.
 #      The land between the shafts caves in on its own. Then plus-pattern passes level the rest:
 #      only centers dig, (x + 2y) % 5 == 0, and each dig clears the four neighbors too.
 #      Dynamite above z -600 is dug without care: blowing those strata up is the fastest way past them.
 #      Soot is dug through. Dynamite at -600 or lower stops the drones.
-#   2. One drone solves that stratum from the soot counts, guessing the least risky tile only when stuck.
+#   2. One drone works out which tiles are safe from the soot numbers (single numbers first, then pairs
+#      of numbers), and every drone digs the safe tiles at once. When that gets stuck, it lists every
+#      placement of live dynamite that fits the numbers. Only when nothing is certain does it guess
+#      the least risky tile.
 #   3. Solved or blown up, the drones carry on down to the next stratum instead of starting over.
 # Every round's result goes to output.txt.
 n = get_world_size()
@@ -332,7 +337,8 @@ def dig_batch(tiles):
 
 # Endgame: list every placement of live dynamite on the frontier (unknown tiles next to a number)
 # that fits all the numbers, and count how often each tile is live. Returns [frontier, counts, total],
-# or None when the frontier is too big to list.
+# or None when the frontier is too big to list. The listing stops after CAP placements. Then the counts
+# are only a sample: they still rank the risk, but a count of 0 no longer proves a tile safe.
 def frontier(nb, state, num):
 	cells = []
 	seen = set()
@@ -348,8 +354,10 @@ def frontier(nb, state, num):
 						cells.append(j)
 	return [cells, cons]
 
+CAP = 20000
+
 def place_rec(k, cells, cell_cons, cons, alive, free, val, cnt, total):
-	if total[0] > 20000:
+	if total[0] >= CAP:
 		return
 	if k == len(cells):
 		total[0] += 1
@@ -454,20 +462,20 @@ def solve():
 						cells = ef[0]
 						cnt = ef[1]
 						tot = ef[2]
+						# Only a complete listing proves anything. A cut-off one is just used to rank the guess.
+						full = tot < CAP
 						best = None
 						bp = 2.0
+						sure = False
 						for t in range(len(cells)):
-							if cnt[t] == 0:
+							if full and cnt[t] == 0:
 								state[cells[t]] = 3
-							elif cnt[t] == tot:
+								sure = True
+							elif full and cnt[t] == tot:
 								state[cells[t]] = 2
 							elif cnt[t] / tot < bp:
 								bp = cnt[t] / tot
 								best = cells[t]
-						sure = False
-						for t in range(len(cells)):
-							if cnt[t] == 0:
-								sure = True
 						if not sure:
 							# A tile away from every number is a guess of about 15%, which beats a risky frontier tile.
 							g = guess(nb, state, num)
