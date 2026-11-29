@@ -55,6 +55,7 @@ def lower_band(y0, rows):
 	for i in range(y0):
 		move(North)
 	dug = 1
+	passes = 0
 	while dug > 0:
 		dug = 0
 		for r in range(rows):
@@ -64,6 +65,9 @@ def lower_band(y0, rows):
 			move(North)
 		for r in range(rows):
 			move(South)
+		passes += 1
+		if y0 == 0 and passes % 25 == 0:
+			quick_print("  lowering, pass", passes, "z", get_pos_z())
 	for r in range(y0):
 		move(South)
 	return True
@@ -249,6 +253,15 @@ def solve():
 			wrap[0] = True
 			nb = build_nb()
 			quick_print("  counts wrap around the edge")
+		dug = 0
+		live = 0
+		for i in range(N):
+			if state[i] == 1:
+				dug += 1
+			elif state[i] == 2:
+				live += 1
+		if dug % 100 == 0:
+			quick_print("  dug", dug, "known live", live, "of", N)
 		j = nearest(state)
 		while j == None:
 			if simple(nb, state, num):
