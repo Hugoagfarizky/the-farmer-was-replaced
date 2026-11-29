@@ -39,7 +39,7 @@ Each file is named after its achievement, with its place in the order in front, 
 | 29 | `29_dynamite_disposal` | Dynamite Disposal | Dig up all duds in a dynamite stratum. | Dynamite | Earned |
 | 30 | `30_disposal_spec` | Dynamite Disposal Specialist | Dig up all duds in a dynamite stratum on a 32x32 farm at -600 z or lower. | Dynamite | Earned |
 | 31 | `31_pyramid` | Pyramid | Find and restore a pyramid. | Pyramid | Earned |
-| 32 | `32_colorful_pyramid` | Colorful Pyramid | Restore a pyramid using colored blocks. | Pyramid, Colorful Blocks | Code ready |
+| 32 | `32_colorful_pyramid` | Colorful Pyramid | Restore a pyramid using colored blocks. | Pyramid, Colorful Blocks | Earned |
 | 33 | `33_egyptologist` | Egyptologist | Find and restore 200 pyramids. | Pyramid | Code ready |
 | 34 | `34_great_pyramid` | Great Pyramid | Find and restore a pyramid with a 29x29 base. | Pyramid | Code ready |
 | 35 | `35_treasure_map` | Treasure Map | Use a map to find the treasure. | Treasure Map | |
