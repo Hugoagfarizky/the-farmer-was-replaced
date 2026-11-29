@@ -330,6 +330,87 @@ def dig_batch(tiles):
 			out.append(t)
 	return out
 
+# Endgame: list every placement of live dynamite on the frontier (unknown tiles next to a number)
+# that fits all the numbers, and count how often each tile is live. Returns [frontier, counts, total],
+# or None when the frontier is too big to list.
+def frontier(nb, state, num):
+	cells = []
+	seen = set()
+	cons = []
+	for i in range(N):
+		if state[i] == 1:
+			uf = unknowns(i, nb, state)
+			if len(uf[0]) > 0:
+				cons.append([uf[0], num[i] - uf[1]])
+				for j in uf[0]:
+					if not (j in seen):
+						seen.add(j)
+						cells.append(j)
+	return [cells, cons]
+
+def place_rec(k, cells, cell_cons, cons, alive, free, val, cnt, total):
+	if total[0] > 20000:
+		return
+	if k == len(cells):
+		total[0] += 1
+		for t in range(len(cells)):
+			if val[t] == 1:
+				cnt[t] += 1
+		return
+	for v in [0, 1]:
+		ok = True
+		for c in cell_cons[k]:
+			a = alive[c] + v
+			if a > cons[c][1] or a + free[c] - 1 < cons[c][1]:
+				ok = False
+		if ok:
+			val[k] = v
+			for c in cell_cons[k]:
+				alive[c] += v
+				free[c] -= 1
+			place_rec(k + 1, cells, cell_cons, cons, alive, free, val, cnt, total)
+			for c in cell_cons[k]:
+				alive[c] -= v
+				free[c] += 1
+			val[k] = 0
+
+def enumerate_frontier(nb, state, num):
+	fc = frontier(nb, state, num)
+	cells = fc[0]
+	cons = fc[1]
+	if len(cells) == 0 or len(cells) > 40:
+		return None
+	pos = {}
+	for k in range(len(cells)):
+		pos[cells[k]] = k
+	cell_cons = []
+	val = []
+	cnt = []
+	for k in range(len(cells)):
+		cell_cons.append([])
+		val.append(0)
+		cnt.append(0)
+	alive = []
+	free = []
+	for c in range(len(cons)):
+		alive.append(0)
+		free.append(len(cons[c][0]))
+		for j in cons[c][0]:
+			cell_cons[pos[j]].append(c)
+	total = [0]
+	place_rec(0, cells, cell_cons, cons, alive, free, val, cnt, total)
+	return [cells, cnt, total[0]]
+
+# True when some number can't be met under the current wrap setting.
+def inconsistent(nb, state, num):
+	for i in range(N):
+		if state[i] == 1:
+			uf = unknowns(i, nb, state)
+			r = num[i] - uf[1]
+			if r < 0 or r > len(uf[0]):
+				return True
+	return False
+
 # Returns True when the puzzle is solved, False when live dynamite went off.
 def solve():
 	nb = build_nb()
@@ -357,15 +438,54 @@ def solve():
 				nb = build_nb()
 				quick_print("  counts wrap around the edge")
 			k += 2
+		if not wrap[0] and inconsistent(nb, state, num):
+			wrap[0] = True
+			nb = build_nb()
+			for i in range(N):
+				if state[i] == 2 or state[i] == 3:
+					state[i] = 0
+			quick_print("  numbers don't fit without wrapping, counts wrap around the edge")
 		batch = []
 		while len(batch) == 0:
 			if not simple(nb, state, num):
 				if not subset(nb, state, num):
-					g = guess(nb, state, num)
-					if g == None:
-						quick_print("  no unknown tiles left but not solved")
-						return False
-					batch.append(g)
+					ef = enumerate_frontier(nb, state, num)
+					if ef != None and ef[2] > 0:
+						cells = ef[0]
+						cnt = ef[1]
+						tot = ef[2]
+						best = None
+						bp = 2.0
+						for t in range(len(cells)):
+							if cnt[t] == 0:
+								state[cells[t]] = 3
+							elif cnt[t] == tot:
+								state[cells[t]] = 2
+							elif cnt[t] / tot < bp:
+								bp = cnt[t] / tot
+								best = cells[t]
+						sure = False
+						for t in range(len(cells)):
+							if cnt[t] == 0:
+								sure = True
+						if not sure:
+							# A tile away from every number is a guess of about 15%, which beats a risky frontier tile.
+							g = guess(nb, state, num)
+							inside = set(cells)
+							if g != None and not (g in inside) and (best == None or bp > 0.25):
+								best = g
+								bp = 0.15
+							if best == None:
+								quick_print("  no tile left to try but not solved")
+								return False
+							quick_print("  enumerated", tot, "placements, guess", best % n, best // n, "risk", bp)
+							batch.append(best)
+					else:
+						g = guess(nb, state, num)
+						if g == None:
+							quick_print("  no unknown tiles left but not solved")
+							return False
+						batch.append(g)
 			if len(batch) == 0:
 				for i in range(N):
 					if state[i] == 3:
