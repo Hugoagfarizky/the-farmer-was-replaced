@@ -27,7 +27,7 @@ Each file is named after its achievement, with its place in the order in front, 
 | 17 | `17_mushroom` | Mushroom | Find a mushroom. | Mushrooms | Earned |
 | 18 | `18_mushroom_miner` | Mushroom Miner | Harvest 1,000 mushrooms. | Mushrooms | Earned |
 | 19 | `19_not_muchroom` | Not Muchroom | Try and fail to push a mushroom. | Mushrooms | Earned |
-| 20 | `20_matchmaker` | Matchmaker | Match up 95% of mushrooms in a stratum. | Mushrooms | |
+| 20 | `20_matchmaker` | Matchmaker | Match up 95% of mushrooms in a stratum. | Mushrooms | Code ready |
 | 21 | `21_long_distance` | Long Distance Friendship | Match a mushroom with a same-colored mushroom from a lower mushroom stratum. | Mushrooms | Earned |
 | 22 | `22_place` | Place | Place a block. | Colorful Blocks | Earned |
 | 23 | `23_builder` | Builder | Place 1,000 blocks. | Colorful Blocks | Earned |
@@ -46,11 +46,11 @@ Each file is named after its achievement, with its place in the order in front, 
 | 36 | `36_big_treasure` | Big Treasure | Use 200 treasure maps to find the treasure. | Treasure Map | Code ready |
 | 37 | `37_treasure_master` | Treasure Map Master | Find the treasure without moving over the same block twice. | Treasure Map | Earned |
 | 38 | `38_sprengmeister` | Sprengmeister | Use the Explosive Drill. | Explosive Drill | Code ready |
-| 39 | `39_deep_mining` | Deep Mining | Reach a depth of -10,000 z. | Drill upgrades | |
-| 40 | `40_persistent_miner` | Persistent Miner | Reach an accumulated depth of 1,000. | Drill upgrades | |
-| 41 | `41_relentless_miner` | Relentless Miner | Reach an accumulated depth of 100,000. | Drill upgrades | |
-| 42 | `42_big_miner` | Big Miner | Mine 500,000 blocks. | Drill upgrades | |
-| 43 | `43_miner_master` | Miner Master | Mine 1,000,000 blocks in 1 minute. | Drill upgrades | |
+| 39 | `39_deep_mining` | Deep Mining | Reach a depth of -10,000 z. | Drill upgrades | Code ready |
+| 40 | `40_persistent_miner` | Persistent Miner | Reach an accumulated depth of 1,000. | Drill upgrades | Code ready |
+| 41 | `41_relentless_miner` | Relentless Miner | Reach an accumulated depth of 100,000. | Drill upgrades | Code ready |
+| 42 | `42_big_miner` | Big Miner | Mine 500,000 blocks. | Drill upgrades | Code ready |
+| 43 | `43_miner_master` | Miner Master | Mine 1,000,000 blocks in 1 minute. | Drill upgrades | Code ready |
 | 44 | `44_big_coal_miner` | Big Coal Miner | Mine 500,000 coal. | Coal upgrades | |
 | 45 | `45_big_iron_miner` | Big Iron Miner | Mine 500,000 iron. | Iron upgrades | |
 | 46 | `46_big_quartz_miner` | Big Quartz Miner | Mine 500,000 quartz. | Quartz upgrades | |
