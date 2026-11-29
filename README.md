@@ -10,6 +10,8 @@ This is not an official project and is not affiliated with the game's developers
 - `mining/progress_achievement/`: my mining journey from the first dig to the last achievement, one achievement per file (see [mining/progress_achievement/README.md](mining/progress_achievement/README.md))
 - `mining/best/`: the fastest code for each mining item (see [Mining code](#mining-code))
 - `sync.ps1`: copies code from the `MinerRun` save into the repo
+- `deploy.ps1`: copies code from the repo into the `MinerRun` save
+- `tools/check.py`: checks the code for mistakes without running the game
 
 ## Farming code
 
@@ -59,6 +61,24 @@ The game keeps all code in one save folder. A file's prefix decides where it goe
 Files in `mining/progress_achievement/` are named after their achievement, with their place in the order in front, for example `1_digging_down`. The game cuts file names at 20 characters, so keep names short.
 
 Files without one of these prefixes aren't copied. When using `import`, just write the file name, for example `import farm_hay`.
+
+## Checking the code
+
+The game's language is close enough to Python for Python to read it, so `tools/check.py` can find mistakes before the game does: syntax errors, names that are never defined (or used before the line that defines them), Python functions the game doesn't have (such as `sorted()` or `enumerate()`), and file names over 20 characters.
+
+```powershell
+python tools/check.py
+```
+
+It also runs on GitHub after every push.
+
+## Copying code into the game
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy.ps1
+```
+
+This runs the check first, then copies every script into the `MinerRun` save. It skips files the game already has, and leaves alone any game file with changes the repo doesn't have, so work done in the game isn't lost. Run `sync.ps1` first to bring those changes into the repo, or add `-Force` to overwrite them anyway. Every game file it replaces is backed up to `DeployBackup\` next to the `Saves` folder. New files only show up in the game after reloading the save. To use a different save, add `-SaveName SaveName`.
 
 ## Updating
 
