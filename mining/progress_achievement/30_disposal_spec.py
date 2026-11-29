@@ -1,8 +1,9 @@
 # Achievement: Dynamite Disposal Specialist (dig up all duds in a dynamite stratum on a 32x32 farm
 # at -600 z or lower).
 # Same Minesweeper solver as 28 and 29, on the full farm. Until you stop it:
-#   1. All drones lower the farm layer by layer. Only plus-pattern centers dig, (x + 2y) % 5 == 0,
-#      and each dig clears the four neighbors too, so a layer takes a fifth of the digs.
+#   1. Every drone digs straight shafts on a 4x4 grid down to the first dynamite at -600 or lower.
+#      The land between the shafts caves in on its own. Then plus-pattern passes level the rest:
+#      only centers dig, (x + 2y) % 5 == 0, and each dig clears the four neighbors too.
 #      Dynamite above z -600 is dug without care: blowing those strata up is the fastest way past them.
 #      Soot is dug through. Dynamite at -600 or lower stops the drones.
 #   2. One drone solves that stratum from the soot counts, guessing the least risky tile only when stuck.
@@ -72,7 +73,49 @@ def lower_band(y0, rows):
 		move(South)
 	return True
 
+# Shafts first: digging straight down needs no walking, and the land between shafts caves in
+# on its own, which removes blocks for free. A shaft stops on dynamite at -600 or lower.
+def shaft_goto(x, y):
+	dx = (x - get_pos_x()) % n
+	if dx > n // 2:
+		for i in range(n - dx):
+			move(West)
+	else:
+		for i in range(dx):
+			move(East)
+	dy = (y - get_pos_y()) % n
+	if dy > n // 2:
+		for i in range(n - dy):
+			move(South)
+	else:
+		for i in range(dy):
+			move(North)
+
+def dig_shafts(k):
+	change_hat(Hats.Mining_Hat)
+	spot = 0
+	for y in range(0, n, 4):
+		for x in range(0, n, 4):
+			if spot % d == k:
+				shaft_goto(x, y)
+				while get_ground_type() != Grounds.Dynamite or get_pos_z() > limit:
+					dig()
+				if k == 0:
+					quick_print("  shaft", x, y, "reached z", get_pos_z())
+			spot += 1
+	shaft_goto(0, 0)
+	return True
+
 def lower_farm():
+	drones = []
+	for k in range(1, d):
+		dr = spawn_drone(dig_shafts, k)
+		if dr != None:
+			drones.append(dr)
+	dig_shafts(0)
+	for dr in drones:
+		wait_for(dr)
+	quick_print("  shafts done, leveling the rest")
 	drones = []
 	for k in range(1, d):
 		dr = spawn_drone(lower_band, k * h, band_rows(k))
