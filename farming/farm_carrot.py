@@ -1,4 +1,7 @@
 # Carrot: carrots with polyculture companions, one block of the farm per drone.
+# Carrots need tilled soil and cost wood and hay to plant. Companions are what make it fast:
+# get_companion() names the plant a carrot wants on a tile within 3 moves, and with that plant there
+# its harvest pays the polyculture multiplier.
 # Stops at the leaderboard goal: 2 billion with drones, 100 million with a single drone.
 clear()
 n = get_world_size()
@@ -25,6 +28,7 @@ def goto(x, y):
 		for i in range(dy):
 			move(North)
 
+# Carrots need soil, and grass only grows on grassland. till() switches between the two.
 def set_ground(crop):
 	soil = get_ground_type() == Grounds.Soil
 	if (crop == Entities.Carrot and not soil) or (crop == Entities.Grass and soil):
@@ -43,6 +47,15 @@ def make_route(x0, x1, y0, y1):
 		up = not up
 	return route
 
+# Each drone walks its block in a snake, over and over. Two dicts track the companions:
+#   wanted[tile]  = the plant some neighbor wants on that tile,
+#   partner[tile] = the tile whose companion this tile's plant is waiting for.
+# On every tile:
+#   - a wanted tile gets the wanted plant (once the old one is grown or gone) and is left alone
+#     until the plant that asked for it is harvested.
+#   - any other tile gets its own crop, and is harvested once it is grown. Harvesting frees the
+#     companion it had, and the new plant asks for a companion of its own. Only companions inside
+#     the drone's own block are taken, so two drones never plant over each other.
 def worker(x0, x1, y0, y1):
 	wanted = {}
 	partner = {}
@@ -74,6 +87,7 @@ def worker(x0, x1, y0, y1):
 				if pos in partner:
 					wanted.pop(partner[pos])
 					partner.pop(pos)
+				# Grass grows back on its own.
 				if crop != Entities.Grass:
 					plant(crop)
 			if pos not in partner:
@@ -86,6 +100,7 @@ def worker(x0, x1, y0, y1):
 						partner[pos] = target
 	return True
 
+# Split the farm into a grid of blocks, as close to square as the drone count allows.
 d = max_drones()
 rows = 1
 while (rows + 1) * (rows + 1) <= d:
