@@ -293,12 +293,33 @@ def one_pyramid():
 		s = maxy - miny + 1
 	cx = (hx + (minx + maxx) // 2) % n
 	cy = (hy + (miny + maxy) // 2) % n
-	levels = top - zf + (s - 1) // 2
-	side = 2 * levels - 1
-	quick_print("  pyramid side", side, "top z", top, "top tiles", count, "top width", s, "center", cx, cy)
-	if levels < 1 or side > n:
-		quick_print("  that shape can't be right, skipping this pyramid")
+	guess_side = 2 * (top - zf + (s - 1) // 2) - 1
+	# The top only gives a point inside the pyramid. Like Semy0nBu/the-farmer-was-replaced
+	# (scripts/dlc/pyramids.py), walk from there along x and y while the tiles are still sand or
+	# limestone. Those two runs through the middle give the foundation's exact width and position.
+	east = 0
+	while east < n and (((cx + east + 1) % n) + cy * n) in height:
+		east += 1
+	west = 0
+	while west + east < n - 1 and (((cx - west - 1) % n) + cy * n) in height:
+		west += 1
+	north = 0
+	while north < n and (cx + ((cy + north + 1) % n) * n) in height:
+		north += 1
+	south = 0
+	while south + north < n - 1 and (cx + ((cy - south - 1) % n) * n) in height:
+		south += 1
+	wide = east + west + 1
+	tall = north + south + 1
+	quick_print("  top z", top, "top tiles", count, "top width", s, "guess side", guess_side, "walk", wide, "x", tall)
+	if wide != tall or wide % 2 == 0 or wide >= n:
+		quick_print("  the walk doesn't give an odd square, skipping this pyramid")
 		return 0
+	side = wide
+	levels = (side + 1) // 2
+	cx = (cx - west + side // 2) % n
+	cy = (cy - south + side // 2) % n
+	quick_print("  pyramid side", side, "center", cx, cy)
 
 	# A pyramid only counts when it is all sand or all colored blocks, so blue can't just patch the holes.
 	# Dig every sand block in the square away, down to the limestone, then build the whole pyramid again
