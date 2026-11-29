@@ -1,7 +1,8 @@
 # Achievement: Great Pyramid (find and restore a pyramid with a 29x29 base).
-# Same code as 31_pyramid and 33_egyptologist, so running 33 long enough can earn this one too.
-# Every pyramid it finds gets restored, and the log shows each one's side,
-# so leave it running until a 29x29 one turns up.
+# Same code as 31_pyramid, but it only restores pyramids with a side of 29 or more.
+# A 29x29 pyramid is 15 layers tall, so a round is skipped right after the foundation is found
+# when no shaft reaches 13 layers above it, and again after measuring when the side is under 29.
+# Leave it running until a big one turns up. Every round is written to output.txt.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
 # Filling every hole restores the pyramid: it disappears and a big sunflower grows in the middle,
@@ -90,6 +91,7 @@ def shaft_step(k, zstop):
 					g = get_ground_type()
 				if is_pyr(g):
 					hits.append(y * n + x)
+					hits.append(get_pos_z())
 			spot += 1
 	return hits
 
@@ -214,14 +216,26 @@ def one_pyramid():
 			quick_print("  no pyramid down to -3000")
 			return 0
 		hits = run_all(shaft_step, zstop)
+	# Start from the highest hit, which is the one nearest the peak.
 	h0 = hits[0]
+	peak = hits[1]
+	k = 2
+	while k < len(hits):
+		if hits[k + 1] > peak:
+			h0 = hits[k]
+			peak = hits[k + 1]
+		k += 2
 	hx = h0 % n
 	hy = h0 // n
 	goto(hx, hy)
 	while get_ground_type() != Grounds.Limestone and get_ground_type() != Grounds.Bedrock:
 		dig()
 	zf = get_pos_z()
-	quick_print("  pyramid found at", hx, hy, "foundation z", zf)
+	quick_print("  pyramid found at", hx, hy, "foundation z", zf, "highest shaft", peak - zf, "above it")
+	# A 29x29 pyramid is 15 layers tall, and shafts 4 apart always land within 2 of its peak.
+	if peak - zf < 13:
+		quick_print("  too low to be 29x29, skipping this pyramid")
+		return 0
 
 	run_all(shaft_step, zf)
 	run_all(level, zf)
@@ -299,6 +313,9 @@ def one_pyramid():
 		quick_print("  the walk doesn't give an odd square, skipping this pyramid")
 		return 0
 	side = wide
+	if side < 29:
+		quick_print("  side", side, "is smaller than 29, skipping this pyramid")
+		return 0
 	levels = (side + 1) // 2
 	cx = (cx - west + side // 2) % n
 	cy = (cy - south + side // 2) % n
