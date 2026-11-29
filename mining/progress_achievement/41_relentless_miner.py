@@ -1,39 +1,35 @@
 # Achievement: Relentless Miner (reach an accumulated depth of 100,000).
-# Accumulated depth adds up how far down the drones dig. Shallow blocks dig fastest, since blocks
-# get harder with depth, so every drone digs many columns down to z -120 instead of one deep shaft.
-# Each round every column of the farm is dug to -120, split across all drones, then the farm is
-# cleared and it starts again, until you stop it.
+# Accumulated depth adds up how far down the drones dig. The game doesn't say exactly how it counts,
+# so this does what pays off either way: every drone digs the same column in the middle of the farm,
+# like 39_deep_mining, so the column drops as fast as all of them together can dig. At z DEPTH the
+# farm is cleared and a fresh column starts at the surface, because shallow blocks are the softest and
+# dig the fastest. A round per DEPTH levels, until you stop it. Every round goes to output.txt.
 clear()
 n = get_world_size()
-d = max_drones()
-spots = n * n
 DEPTH = -120
 
-def column(k):
+def to_middle():
+	for i in range(n // 2):
+		move(East)
+		move(North)
+
+def drill():
 	change_hat(Hats.Mining_Hat)
-	for c in range(k, spots, d):
-		x = c % n
-		y = c // n
-		dx = (x - get_pos_x()) % n
-		for i in range(dx):
-			move(East)
-		dy = (y - get_pos_y()) % n
-		for i in range(dy):
-			move(North)
-		while get_pos_z() > DEPTH and get_ground_type() != Grounds.Bedrock:
-			dig()
+	to_middle()
+	while get_pos_z() > DEPTH and get_ground_type() != Grounds.Bedrock:
+		dig()
 	return 0
 
 rounds = 0
 while True:
 	helpers = []
-	for k in range(1, d):
-		dr = spawn_drone(column, k)
+	for k in range(1, max_drones()):
+		dr = spawn_drone(drill)
 		if dr != None:
 			helpers.append(dr)
-	column(0)
+	drill()
 	for dr in helpers:
 		wait_for(dr)
 	rounds += 1
-	quick_print("round", rounds, "done")
+	quick_print("round", rounds, "reached z", get_pos_z(), "depth so far", rounds * -DEPTH)
 	clear()
