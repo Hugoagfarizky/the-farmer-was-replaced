@@ -1,13 +1,16 @@
 # Achievement: Professor Pumpkin Paleontologist (mine 500,000 petrified pumpkins).
-# Same code as 16_paleontologist, but it starts with jump(Unlocks.Petrified_Pumpkins), which lands within 3 blocks of
-# the resource instead of digging down from the surface. Leave it running until the total is reached.
+# Same code as 16_paleontologist, but it starts with jump(Unlocks.Petrified_Pumpkins), which lands within
+# 3 blocks of the resource instead of digging down from the surface.
+# Leave it running until the total is reached.
 # The original description of 16_paleontologist follows.
 #
 # Petrified pumpkins sit in 3x3x3 or 5x5x5 cubes in the hard dirt under the rock layer,
-# at about the same depth as quartz. Digging next to them doesn't destroy them.
+# at about the same depth as quartz. There is no way to sense them from afar, so the drones dig until
+# they hit one.
 # Every drone digs its own column, spread across the farm, until you stop it:
 #   - standing on a petrified pumpkin, iron, or quartz: dig it.
-#   - petrified pumpkin in a neighboring tile: step onto it, so the drone works its way through the whole cube.
+#   - petrified pumpkin in a neighboring tile: step onto it. Digging doesn't destroy the cube's blocks
+#     next to the drone, so it can walk across each layer of the cube and mine all of it.
 #   - otherwise: dig down.
 clear()
 jump(Unlocks.Petrified_Pumpkins)
@@ -55,10 +58,7 @@ def worker(x, y):
 			else:
 				dig()
 
-count = 0
-for i in range(grid):
-	for j in range(grid):
-		if count > 0 and count < d:
-			spawn_drone(worker, i * space + space // 2, j * space + space // 2)
-		count += 1
+# Drone k takes grid cell k. The main drone keeps cell 0 for itself.
+for k in range(1, d):
+	spawn_drone(worker, (k // grid) * space + space // 2, (k % grid) * space + space // 2)
 worker(space // 2, space // 2)

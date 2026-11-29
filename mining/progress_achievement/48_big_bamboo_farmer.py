@@ -11,8 +11,9 @@ n = get_world_size()
 heights = {}
 
 # One tile: till it, keep bamboo on a checkerboard, and remember each plant's next fruit height.
-# When a plant reports the same height twice it has stopped growing, so its height is set to 1:
-# the drone then flies into it at height 1 and harvests everything above the base.
+# When a plant reports the same height twice it has stopped growing (its fruit is plucked but no new
+# one is coming), so its height is set to 1: the drone then flies into it at height 1 and harvests
+# everything above the base. The base stays, so the plant regrows without replanting.
 def bamboo_cell(x, y):
 	global heights
 	if get_ground_type() != Grounds.Soil:
@@ -22,20 +23,22 @@ def bamboo_cell(x, y):
 			plant(Entities.Bamboo)
 	if get_entity_type() == Entities.Bamboo:
 		h = measure()
+		# measure() gives None once the plant has no fruit left to grow.
+		if h == None:
+			h = 1
 		previous = 0
 		if (x, y) in heights:
 			previous = heights[(x, y)]
 		if h == previous:
 			h = 1
 		heights[(x, y)] = h
+	# The drone only walks north in its own column, wrapping from the top row back to row 0.
+	# (tmosest's version stepped one column east at the wrap, which only fits a snake walk.)
 	up_y = (y + 1) % n
-	right_x = x
-	if up_y == 0:
-		right_x = (x + 1) % n
 	# Hover at the next plant's fruit height before moving into it, so the move plucks the fruit
-	# (or harvests the whole plant when its height was set to 1).
-	if (right_x, up_y) in heights:
-		hover(heights[(right_x, up_y)])
+	# (or harvests everything above the base when its height was set to 1).
+	if (x, up_y) in heights:
+		hover(heights[(x, up_y)])
 
 def bamboo_column():
 	while True:

@@ -5,15 +5,17 @@
 #
 # Same search as 14_quartz, run by every drone from its own spot spread across the farm, until you stop it.
 # Quartz grows in vertical needles in the lower part of Grounds.Rock and the hard dirt below it.
-# prospect_quartz() costs 1 iron and returns the 3D distance to the closest quartz block (None if none is near).
-# Each drone digs down to the rock, then:
+# prospect_quartz() costs 1 iron and returns the straight-line 3D distance to the closest quartz block.
+# It returns None when no quartz is near, or when there is no iron to pay for it.
+# Each drone digs down to the rock (here the jump already did that), then:
 #   - standing on quartz or iron: dig it. The iron refills the stock that prospecting uses up.
 #   - quartz in a neighboring tile: step onto it.
 #   - otherwise: step one tile in the current heading and prospect again. If the distance went down,
 #     stay there, otherwise step back and turn. Then dig one block.
-# Digging removes the four neighboring blocks, so the neighbors are always as deep as the drone
-# and it can step sideways without climbing back up. Each dig pulls the next ring down too.
-# When iron runs out, prospect_quartz() returns None and the drones just dig down, so run 10_iron_miner first.
+# Digging removes the four neighboring blocks, so the tiles right next to the drone are always as deep
+# as it is, and one step sideways never lands on a tall column. Tiles farther out cave in only once
+# they stand more than their stability above the hole, so the drone keeps its steps to its neighbors.
+# Without iron the drones can only dig straight down, so run 10_iron_miner first for a stock of iron.
 clear()
 jump(Unlocks.Quartz)
 n = get_world_size()
@@ -75,10 +77,7 @@ def worker(x, y):
 			heading = (heading + 1) % 4
 		dig()
 
-count = 0
-for i in range(grid):
-	for j in range(grid):
-		if count > 0 and count < d:
-			spawn_drone(worker, i * space + space // 2, j * space + space // 2)
-		count += 1
+# Drone k takes grid cell k. The main drone keeps cell 0 for itself.
+for k in range(1, d):
+	spawn_drone(worker, (k // grid) * space + space // 2, (k % grid) * space + space // 2)
 worker(space // 2, space // 2)
