@@ -1,5 +1,8 @@
 # Achievement: Egyptologist (find and restore 200 pyramids).
-# Same code as 31_pyramid. Leave it running: every round restores one more pyramid.
+# Same code as 31_pyramid, on a smaller farm: set_world_size(SIZE) for as long as the program runs.
+# Egyptologist only counts how many pyramids are restored, not how big they are, and a small farm
+# takes far less digging per round. Pyramids that don't fit on the small farm are skipped, and the
+# log says so. If every round gets skipped, raise SIZE. Leave it running: every round restores one more.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
 # Filling every hole restores the pyramid: it disappears and a big sunflower grows in the middle,
@@ -15,6 +18,8 @@
 #   6. Harvest the sunflower, clear the farm, and start the next round.
 # Every round is written to output.txt.
 FILL = Grounds.Sand
+SIZE = 9
+set_world_size(SIZE)
 
 n = get_world_size()
 d = max_drones()
