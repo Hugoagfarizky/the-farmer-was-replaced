@@ -8,11 +8,12 @@
 #   1. The farm is shrunk to 5x5 with set_world_size(5), and every column gets its own drone.
 #      All of them dig down to the basalt at once, so the map's column is already open when its
 #      position is known.
-#   2. The drone standing over the map digs into it and follows the path letter by letter.
-#      The first steps are logged, to check what the letters mean.
+#   2. The drone standing over the map follows the path letter by letter. The first letter, D, is
+#      the dig into the map that starts the hunt.
 #   3. It harvests the chest, the farm is cleared, and the next round starts.
 # Every round is written to output.txt.
 set_world_size(5)
+CUT = False
 n = get_world_size()
 d = max_drones()
 if d > n * n:
@@ -35,10 +36,12 @@ def goto(x, y):
 			move(North)
 
 def key(x, y, z):
-	return ((x + 1000) * 3000 + (y + 1000)) * 3000 + (z + 2000)
+	return ((x % n) * n + (y % n)) * 5000 + (z + 4000)
 
-# Turns the map's letters into a route without loops: if the path comes back to a block it already
-# visited, everything in between is skipped, because the drone can go straight on from there.
+# Cuts the detours out of the map's letters. The farm wraps around its edges, so positions are
+# compared modulo the farm size. When the path comes back to a block it already visited, everything
+# in between is skipped, because the drone can go straight on from there. That way it never steps
+# on the same block twice.
 def route_of(path):
 	xs = [0]
 	ys = [0]
@@ -86,29 +89,22 @@ def step(c):
 	elif c == "D":
 		dig()
 
-# Follows the map letter by letter, exactly as written. The first 30 steps and the first step that
-# leaves the path go to output.txt, to show what the letters mean in practice.
+# The path starts with "D", which is the dig into the map that starts the hunt, so there is no
+# separate dig before following it.
 def hunt():
 	while get_ground_type() != Grounds.Treasure_Map and get_ground_type() != Grounds.Bedrock:
 		dig()
 	path = measure()
-	head = ""
-	for i in range(len(path)):
-		if i < 80:
-			head = head + path[i]
-	quick_print("  map path", len(path), "letters, starts", head)
-	quick_print("  at map", get_pos_x(), get_pos_y(), "z", get_pos_z())
-	dig()
-	quick_print("  after digging the map", get_pos_x(), get_pos_y(), "z", get_pos_z(), get_ground_type())
-	off = False
-	for i in range(len(path)):
-		step(path[i])
+	route = path
+	if CUT:
+		route = route_of(path)
+	quick_print("  map path", len(path), "letters, walking", len(route))
+	for i in range(len(route)):
+		step(route[i])
 		g = get_ground_type()
-		if i < 30:
-			quick_print("   ", i, path[i], "->", get_pos_x(), get_pos_y(), "z", get_pos_z(), g)
-		if not off and g != Grounds.Treasure_Path and g != Grounds.Treasure_Goal:
-			off = True
-			quick_print("  left the path at step", i, path[i], "->", get_pos_x(), get_pos_y(), "z", get_pos_z(), g)
+		if g != Grounds.Treasure_Path and g != Grounds.Treasure_Goal:
+			quick_print("  left the path at step", i, route[i], "->", get_pos_x(), get_pos_y(), "z", get_pos_z(), g)
+			return 0
 	gold = num_items(Items.Gold)
 	if get_entity_type() == Entities.Underground_Treasure:
 		harvest()
