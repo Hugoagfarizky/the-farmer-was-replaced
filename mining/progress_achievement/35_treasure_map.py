@@ -1,23 +1,23 @@
 # Achievement: Treasure Map (use a map to find the treasure).
-# A treasure map lies right under a layer of Grounds.Basalt. measure() on basalt gives the map's
-# (x, y). measure() on the map gives the path as letters: N, E, S, W to move, D to dig down.
-# Digging into the map starts the hunt, and the drone has to stay on the path the whole way.
-# A chest (Entities.Underground_Treasure) then appears at the end, and harvesting it gives gold.
+# How it works, following the treasure map scripts in Semy0nBu/the-farmer-was-replaced
+# (scripts/dlc/treasure_maps.py) and tmosest/TheFarmerWasReplaced (treasure_luz.py):
+# a treasure map lies under a layer of Grounds.Basalt. measure() on basalt gives the map's (x, y),
+# and measure() on the map gives the path as letters: N, E, S, W to move, D to dig down. The path
+# starts with D, which is the dig into the map that starts the hunt. The drone has to stay on the
+# path the whole way, and a chest (Entities.Underground_Treasure) at the end gives gold.
+# Only one column may be dug before the hunt: digging other columns breaks the path.
 #
 # Each round, until you stop it:
-#   1. The farm is shrunk to 5x5 with set_world_size(5), and every column gets its own drone.
-#      All of them dig down to the basalt at once, so the map's column is already open when its
-#      position is known.
-#   2. The drone standing over the map follows the path letter by letter. The first letter, D, is
-#      the dig into the map that starts the hunt.
-#   3. It harvests the chest, the farm is cleared, and the next round starts.
+#   1. The farm is shrunk to 5x5 with set_world_size(5), so the map is never far away.
+#   2. Helper drones dig the starting column together down to z -66, then the main drone digs on
+#      to the basalt, reads the map position, walks there, and digs down to the map.
+#   3. It follows the path and harvests the chest, then the farm is cleared for the next round.
 # Every round is written to output.txt.
 set_world_size(5)
-CUT = False
 n = get_world_size()
-d = max_drones()
-if d > n * n:
-	d = n * n
+
+CUT = False
+LETTER = {"N": North, "S": South, "E": East, "W": West}
 
 def goto(x, y):
 	dx = (x - get_pos_x()) % n
@@ -35,21 +35,33 @@ def goto(x, y):
 		for i in range(dy):
 			move(North)
 
-def key(x, y, z):
-	return ((x % n) * n + (y % n)) * 5000 + (z + 4000)
+# Helpers all dig the same column, down to a depth that is still above the basalt.
+def dig_to(z, x, y):
+	change_hat(Hats.Mining_Hat)
+	goto(x, y)
+	while get_pos_z() > z and get_ground_type() != Grounds.Basalt and get_ground_type() != Grounds.Bedrock:
+		dig()
+	return 0
 
-# Cuts the detours out of the map's letters. The farm wraps around its edges, so positions are
-# compared modulo the farm size. When the path comes back to a block it already visited, everything
-# in between is skipped, because the drone can go straight on from there. That way it never steps
-# on the same block twice.
-def route_of(path):
-	xs = [0]
-	ys = [0]
-	zs = [0]
+def dig_until(ground, limit):
+	k = 0
+	while get_ground_type() != ground and get_ground_type() != Grounds.Bedrock and k < limit:
+		dig()
+		k += 1
+	return get_ground_type() == ground
+
+# Cuts the dead ends out of the path, the way tmosest's sans_boucles does: walk the letters while
+# keeping a stack of positions. When the path comes back to a position already on the stack, pop
+# back to it. Positions wrap around the farm edges. The drone then never steps on a block twice.
+def without_loops(path):
+	x = 0
+	y = 0
+	z = 0
+	spots = [(0, 0, 0)]
+	steps = []
+	where = {}
+	where[(0, 0, 0)] = 0
 	for c in path:
-		x = xs[len(xs) - 1]
-		y = ys[len(ys) - 1]
-		z = zs[len(zs) - 1]
 		if c == "N":
 			y += 1
 		elif c == "S":
@@ -58,87 +70,68 @@ def route_of(path):
 			x += 1
 		elif c == "W":
 			x -= 1
-		elif c == "D":
-			z -= 1
-		xs.append(x)
-		ys.append(y)
-		zs.append(z)
-	last = {}
-	for i in range(len(xs)):
-		last[key(xs[i], ys[i], zs[i])] = i
-	route = []
-	i = 0
-	while i < len(path):
-		j = last[key(xs[i], ys[i], zs[i])]
-		if j > i:
-			i = j
 		else:
-			route.append(path[i])
-			i += 1
-	return route
+			z += 1
+		pt = (x % n, y % n, z)
+		k = -1
+		if pt in where:
+			k = where[pt]
+		if k >= 0 and k < len(spots) and spots[k] == pt:
+			while len(spots) > k + 1:
+				spots.pop()
+				steps.pop()
+		else:
+			steps.append(c)
+			spots.append(pt)
+			where[pt] = len(spots) - 1
+	return steps
 
-def step(c):
-	if c == "N":
-		move(North)
-	elif c == "S":
-		move(South)
-	elif c == "E":
-		move(East)
-	elif c == "W":
-		move(West)
-	elif c == "D":
-		dig()
-
-# The path starts with "D", which is the dig into the map that starts the hunt, so there is no
-# separate dig before following it.
-def hunt():
-	while get_ground_type() != Grounds.Treasure_Map and get_ground_type() != Grounds.Bedrock:
-		dig()
+def one_round():
+	change_hat(Hats.Mining_Hat)
+	x0 = get_pos_x()
+	y0 = get_pos_y()
+	helpers = []
+	for i in range(max_drones() - 1):
+		dr = spawn_drone(dig_to, -66, x0, y0)
+		if dr != None:
+			helpers.append(dr)
+	dig_to(-66, x0, y0)
+	for dr in helpers:
+		wait_for(dr)
+	if not dig_until(Grounds.Basalt, 400):
+		quick_print("  no basalt found")
+		return 0
+	pos = measure()
+	quick_print("  basalt at z", get_pos_z(), "map at", pos[0], pos[1])
+	goto(pos[0], pos[1])
+	if not dig_until(Grounds.Treasure_Map, 400):
+		quick_print("  no map under the basalt, ground", get_ground_type(), "z", get_pos_z())
+		return 0
 	path = measure()
 	route = path
 	if CUT:
-		route = route_of(path)
+		route = without_loops(path)
 	quick_print("  map path", len(path), "letters, walking", len(route))
+	if route[0] != "D":
+		dig()
 	for i in range(len(route)):
-		step(route[i])
-		g = get_ground_type()
-		if g != Grounds.Treasure_Path and g != Grounds.Treasure_Goal:
-			quick_print("  left the path at step", i, route[i], "->", get_pos_x(), get_pos_y(), "z", get_pos_z(), g)
-			return 0
+		c = route[i]
+		if c == "D":
+			dig()
+		else:
+			move(LETTER[c])
 	gold = num_items(Items.Gold)
 	if get_entity_type() == Entities.Underground_Treasure:
 		harvest()
 		quick_print("  treasure found, gold gained", num_items(Items.Gold) - gold)
 		return 1
-	quick_print("  no treasure at the end, ground", get_ground_type(), "entity", get_entity_type())
+	quick_print("  no treasure at the end, ground", get_ground_type(), "z", get_pos_z(), "entity", get_entity_type())
 	return 0
-
-# Each drone digs its own columns down to the basalt. The one over the map does the hunt.
-def worker(k):
-	change_hat(Hats.Mining_Hat)
-	found = 0
-	for c in range(k, n * n, d):
-		goto(c % n, c // n)
-		while get_ground_type() != Grounds.Basalt and get_ground_type() != Grounds.Bedrock:
-			dig()
-		if get_ground_type() == Grounds.Basalt:
-			m = measure()
-			if m[0] == get_pos_x() and m[1] == get_pos_y():
-				found += hunt()
-	return found
 
 rounds = 0
 total = 0
 while True:
 	clear()
 	rounds += 1
-	drones = []
-	for k in range(1, d):
-		dr = spawn_drone(worker, k)
-		if dr != None:
-			drones.append(dr)
-	got = worker(0)
-	for dr in drones:
-		got += wait_for(dr)
-	total += got
-	quick_print("round", rounds, "treasures", got, "total", total)
+	total += one_round()
+	quick_print("round", rounds, "treasures so far", total)
