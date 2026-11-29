@@ -1,5 +1,7 @@
 # Achievement: Colorful Pyramid (restore a pyramid using colored blocks).
-# Same code as 31_pyramid, but the holes are filled with blue blocks instead of sand.
+# Same search as 31_pyramid, but a pyramid only counts when it is all sand or all colored blocks.
+# So after finding and sizing it, this digs all its sand away down to the limestone and builds the
+# whole pyramid again out of blue blocks, the way tmosest/TheFarmerWasReplaced (pyramids.py) does it.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
 # Filling every hole restores the pyramid: it disappears and a big sunflower grows in the middle,
@@ -10,8 +12,8 @@
 #   3. Dig every shaft down to that height and level the rest, never digging sand or limestone.
 #   4. Scan for sand and limestone, keep the piece touching the first hit, and work out its size and
 #      center from its highest tiles.
-#   5. Count exactly which blocks are missing and place only those, bottom layer first,
-#      with every drone filling part of each layer.
+#   5. Dig all the sand in the pyramid square away, then build the whole pyramid out of blue blocks,
+#      bottom layer first, with every drone filling part of each layer.
 #   6. Harvest the sunflower, clear the farm, and start the next round.
 # Every round is written to output.txt.
 FILL = Grounds.Block_Blue
@@ -201,6 +203,23 @@ def verify(k, arg):
 			spot += 1
 	return out
 
+# Digs away every sand block in the pyramid square, down to the limestone. arg is [cx, cy, levels, zf].
+def clear_square(k, arg):
+	change_hat(Hats.Mining_Hat)
+	cx = arg[0]
+	cy = arg[1]
+	levels = arg[2]
+	zf = arg[3]
+	spot = 0
+	for dy in range(-(levels - 1), levels):
+		for dx in range(-(levels - 1), levels):
+			if spot % d == k:
+				goto((cx + dx) % n, (cy + dy) % n)
+				while get_pos_z() > zf and get_ground_type() != Grounds.Limestone and get_ground_type() != Grounds.Bedrock:
+					dig()
+			spot += 1
+	return []
+
 # One round: find a pyramid, expose it, fill its holes, and harvest the sunflower.
 # Returns the side length of the pyramid, or 0 when none was restored.
 def one_pyramid():
@@ -281,39 +300,17 @@ def one_pyramid():
 		quick_print("  that shape can't be right, skipping this pyramid")
 		return 0
 
-	# Work out exactly which blocks are missing, then place only those, bottom layer first.
-	missing = 0
-	for dy in range(-(levels - 1), levels):
-		for dx in range(-(levels - 1), levels):
-			r = dx
-			if r < 0:
-				r = -r
-			ry = dy
-			if ry < 0:
-				ry = -ry
-			if ry > r:
-				r = ry
-			t = ((cy + dy) % n) * n + (cx + dx) % n
-			have = zf
-			if t in height:
-				have = height[t]
-			need = zf + levels - r
-			if need > have:
-				missing += need - have
-	quick_print("  blocks missing", missing)
-	# Every drone fills part of a layer at once. They wait for each other between layers,
-	# because sand needs the full layer below it.
+	# A pyramid only counts when it is all sand or all colored blocks, so blue can't just patch the holes.
+	# Dig every sand block in the square away, down to the limestone, then build the whole pyramid again
+	# out of blue blocks. Every drone takes part of each layer, and they wait for each other between layers.
+	run_all(clear_square, [cx, cy, levels, zf])
+	quick_print("  sand cleared, building", side, "x", side, "out of blue blocks")
 	for layer in range(1, levels + 1):
 		rad = levels - layer
 		todo = []
 		for dy in range(-rad, rad + 1):
 			for dx in range(-rad, rad + 1):
-				t = ((cy + dy) % n) * n + (cx + dx) % n
-				have = zf
-				if t in height:
-					have = height[t]
-				if have < zf + layer:
-					todo.append(t)
+				todo.append(((cy + dy) % n) * n + (cx + dx) % n)
 		place_batch(todo)
 
 	wrong = run_all(verify, [cx, cy, levels, zf])
