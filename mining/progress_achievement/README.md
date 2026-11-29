@@ -44,7 +44,7 @@ Each file is named after its achievement, with its place in the order in front, 
 | 34 | `34_great_pyramid` | Great Pyramid | Find and restore a pyramid with a 29x29 base. | Pyramid | Code ready |
 | 35 | `35_treasure_map` | Treasure Map | Use a map to find the treasure. | Treasure Map | Earned |
 | 36 | `36_big_treasure` | Big Treasure | Use 200 treasure maps to find the treasure. | Treasure Map | Code ready |
-| 37 | `37_treasure_master` | Treasure Map Master | Find the treasure without moving over the same block twice. | Treasure Map | Code ready |
+| 37 | `37_treasure_master` | Treasure Map Master | Find the treasure without moving over the same block twice. | Treasure Map | Earned |
 | 38 | `38_sprengmeister` | Sprengmeister | Use the Explosive Drill. | Explosive Drill | |
 | 39 | `39_deep_mining` | Deep Mining | Reach a depth of -10,000 z. | Drill upgrades | |
 | 40 | `40_persistent_miner` | Persistent Miner | Reach an accumulated depth of 1,000. | Drill upgrades | |
