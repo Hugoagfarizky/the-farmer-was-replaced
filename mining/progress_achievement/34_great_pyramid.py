@@ -1,7 +1,7 @@
 # Achievement: Great Pyramid (find and restore a pyramid with a 29x29 base).
 # Same code as 31_pyramid, but it only restores pyramids with a side of 29 or more.
 # A 29x29 pyramid is 15 layers tall, so a round is skipped right after the foundation is found
-# when no shaft reaches 13 layers above it, and again after measuring when the side is under 29.
+# when no shaft reaches 11 layers above it, and again after measuring when the side is under 29.
 # Leave it running until a big one turns up. Every round is written to output.txt.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
@@ -232,8 +232,10 @@ def one_pyramid():
 		dig()
 	zf = get_pos_z()
 	quick_print("  pyramid found at", hx, hy, "foundation z", zf, "highest shaft", peak - zf, "above it")
-	# A 29x29 pyramid is 15 layers tall, and shafts 4 apart always land within 2 of its peak.
-	if peak - zf < 13:
+	# A 29x29 pyramid is 15 layers tall, and shafts 4 apart always land within 2 tiles of its peak,
+	# where an intact pyramid is still 13 layers tall. Erosion can wear a couple more layers off the
+	# tile a shaft hits, so the cut is 11, to never skip a real 29x29 pyramid.
+	if peak - zf < 11:
 		quick_print("  too low to be 29x29, skipping this pyramid")
 		return 0
 
