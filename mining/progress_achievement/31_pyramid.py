@@ -7,7 +7,8 @@
 #   1. All drones dig shafts on a 4x4 grid, 25 levels at a time, until one reaches sand or limestone.
 #   2. Dig there down to the limestone to learn the foundation height.
 #   3. Dig every shaft down to that height and level the rest, never digging sand or limestone.
-#   4. Scan for sand and limestone, keep the piece touching the first hit, and work out its size and center.
+#   4. Scan for sand and limestone, keep the piece touching the first hit, and work out its size and
+#      center from its highest tiles.
 #   5. Count exactly which blocks are missing and place only those, bottom layer first,
 #      with every drone filling part of each layer.
 #   6. Harvest the sunflower, clear the farm, and start the next round.
@@ -208,28 +209,42 @@ def one_pyramid():
 				inside.add(nb)
 				part.append(nb)
 		k += 1
-	minx = 0
-	maxx = 0
-	miny = 0
-	maxy = 0
+	# The outer edge can run into other sand or limestone, so the pyramid is fitted from its top:
+	# the highest tiles. With the peak there, the top is one tile. With the peak worn away, the top is a
+	# square of s tiles, and the peak was (s - 1) / 2 layers higher. Its middle is the pyramid's middle.
+	top = zf
 	for t in part:
-		ox = offset(t % n, hx)
-		oy = offset(t // n, hy)
-		if ox < minx:
-			minx = ox
-		if ox > maxx:
-			maxx = ox
-		if oy < miny:
-			miny = oy
-		if oy > maxy:
-			maxy = oy
-	side = maxx - minx + 1
-	if maxy - miny + 1 > side:
-		side = maxy - miny + 1
+		if height[t] > top:
+			top = height[t]
+	minx = n
+	maxx = -n
+	miny = n
+	maxy = -n
+	count = 0
+	for t in part:
+		if height[t] == top:
+			count += 1
+			ox = offset(t % n, hx)
+			oy = offset(t // n, hy)
+			if ox < minx:
+				minx = ox
+			if ox > maxx:
+				maxx = ox
+			if oy < miny:
+				miny = oy
+			if oy > maxy:
+				maxy = oy
+	s = maxx - minx + 1
+	if maxy - miny + 1 > s:
+		s = maxy - miny + 1
 	cx = (hx + (minx + maxx) // 2) % n
 	cy = (hy + (miny + maxy) // 2) % n
-	levels = (side + 1) // 2
-	quick_print("  pyramid side", side, "x", maxx - minx + 1, "y", maxy - miny + 1, "center", cx, cy)
+	levels = top - zf + (s - 1) // 2
+	side = 2 * levels - 1
+	quick_print("  pyramid side", side, "top z", top, "top tiles", count, "top width", s, "center", cx, cy)
+	if levels < 1 or side > n:
+		quick_print("  that shape can't be right, skipping this pyramid")
+		return 0
 
 	# Work out exactly which blocks are missing, then place only those, bottom layer first.
 	missing = 0
