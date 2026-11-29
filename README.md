@@ -30,6 +30,21 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 
 `farm_weird` has no leaderboard. It collects 2,000,000 Weird Substance for running `farm_maze` on the real farm, or stops when the fertilizer runs out.
 
+### Leaderboard runs
+
+`farm_leaderboard` starts an official leaderboard run for one of these scripts. Set `BOARD` at the top of the file, for example `"Hay"` or `"Hay_Single"`, and run it in the game. The `_Single` boards use the same script, since every script picks its goal from the number of drones. The game repeats short runs until they cover 2 hours of simulated time, then uploads the average.
+
+| Board | Script | Best time |
+|---|---|---|
+| Hay / Hay_Single | `farm_hay` | — / — |
+| Wood / Wood_Single | `farm_wood` | — / — |
+| Carrots / Carrots_Single | `farm_carrot` | — / — |
+| Pumpkins / Pumpkins_Single | `farm_pumpkin` | — / — |
+| Cactus / Cactus_Single | `farm_cactus` | — / — |
+| Sunflowers / Sunflowers_Single | `farm_sunflower` | — / — |
+| Maze / Maze_Single | `farm_maze` | — / — |
+| Dinosaur | `farm_dino` | — |
+
 ## Mining code
 
 `mining/best/` has the fastest code for each item from The Miner Was Replaced. Every script runs until you stop it, and starts with `jump()` where the item allows it, which only works once per run. Most are copies of an achievement script in `mining/progress_achievement/`.
