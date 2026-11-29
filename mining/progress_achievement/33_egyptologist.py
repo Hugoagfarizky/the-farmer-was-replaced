@@ -337,13 +337,6 @@ def one_pyramid():
 					todo.append(t)
 		place_batch(todo)
 
-	wrong = run_all(verify, [cx, cy, levels, zf])
-	if len(wrong) > 0:
-		quick_print("  tiles that don't match a full pyramid:", len(wrong) // 3)
-		k = 0
-		while k < len(wrong) and k < 30:
-			quick_print("    at", wrong[k] % n, wrong[k] // n, "height", wrong[k + 1] - zf, "should be", wrong[k + 2] - zf)
-			k += 3
 	goto(cx, cy)
 	power = num_items(Items.Power)
 	for i in range(100):
@@ -353,6 +346,14 @@ def one_pyramid():
 			return side
 		do_a_flip()
 	quick_print("  no sunflower to harvest, ground", get_ground_type(), "entity", get_entity_type())
+	# Only checked when the restore failed: a restored pyramid disappears, so every tile would look wrong.
+	wrong = run_all(verify, [cx, cy, levels, zf])
+	if len(wrong) > 0:
+		quick_print("  tiles that don't match a full pyramid:", len(wrong) // 3)
+		k = 0
+		while k < len(wrong) and k < 30:
+			quick_print("    at", wrong[k] % n, wrong[k] // n, "height", wrong[k + 1] - zf, "should be", wrong[k + 2] - zf)
+			k += 3
 	return 0
 
 rounds = 0
