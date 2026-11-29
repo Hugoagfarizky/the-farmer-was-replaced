@@ -1,17 +1,12 @@
-# Achievement: Coal (mine a coal block).
-# Digs straight down and mines every coal block it lands on, until you stop it.
-# Before and after each coal dig it prints the ground in the four neighboring tiles,
-# to show whether neighboring coal is lost when the drone mines a coal block.
+# Achievement: Coal (find a coal block).
+# Digs straight down with the mining helmet on, until you stop it. Coal sits in thin sheets in the dirt
+# just below the surface, so the column runs into one quickly. Coal only counts when the drone digs it
+# directly, and every coal block mined this way is logged to output.txt.
 clear()
 change_hat(Hats.Mining_Hat)
-
-def around():
-	return [get_ground_type(North), get_ground_type(East), get_ground_type(South), get_ground_type(West)]
-
+coal = num_items(Items.Coal)
 while True:
-	if get_ground_type() == Grounds.Coal:
-		print("before", get_pos_z(), around())
-		dig()
-		print("after", get_pos_z(), get_ground_type(), around())
-	else:
-		dig()
+	dig()
+	if num_items(Items.Coal) > coal:
+		coal = num_items(Items.Coal)
+		quick_print("coal mined at z", get_pos_z(), "total", coal)

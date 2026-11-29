@@ -1,9 +1,10 @@
 # Achievement: Rice Terrace (plant rice over the entire farm surface).
 # Rice has to stand on every tile at the same time, so nothing is harvested here.
 # Phase 1: every drone digs each tile of its band of rows down to the clay sheet.
-# Phase 2: once every drone is done digging, every drone plants rice on its band,
-# then keeps sweeping and replants any tile that has lost its rice, until you stop it.
-# Digging waits for the whole farm first, so no digging happens next to rice that is already planted.
+# Phase 2: once every drone is done digging, every drone plants rice on its band, then keeps
+# sweeping it until you stop it. Planted clay turns into Grounds.Rice_Terrace, so a tile is planted
+# only while it still shows Grounds.Clay, and a sweep never plants the same tile twice.
+# Planting waits until the whole farm is dug, so no dig can cave in a tile that already has rice.
 clear()
 n = get_world_size()
 d = max_drones()

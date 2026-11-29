@@ -1,7 +1,7 @@
 # Achievement: Miner (mine 1,000 blocks).
-# Every drone digs its own column, spread across the farm, until you stop it.
-# Digging destroys the four neighboring blocks without paying for them,
-# so the columns are kept apart.
+# Every drone wears the mining helmet and digs its own column, spread evenly across the farm,
+# until you stop it. Digging destroys the four neighboring blocks without giving anything for them,
+# so the columns are kept apart and no drone digs into a hole another drone made.
 clear()
 n = get_world_size()
 d = max_drones()
@@ -27,14 +27,12 @@ def goto(x, y):
 			move(North)
 
 def worker(x, y):
+	change_hat(Hats.Mining_Hat)
 	goto(x, y)
 	while True:
 		dig()
 
-count = 0
-for i in range(grid):
-	for j in range(grid):
-		if count > 0 and count < d:
-			spawn_drone(worker, i * space + space // 2, j * space + space // 2)
-		count += 1
+# Drone k takes grid cell k. The main drone keeps cell 0 for itself.
+for k in range(1, d):
+	spawn_drone(worker, (k // grid) * space + space // 2, (k % grid) * space + space // 2)
 worker(space // 2, space // 2)
