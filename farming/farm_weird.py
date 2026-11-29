@@ -1,5 +1,8 @@
 # Weird Substance: fertilized carrots turn half of their yield into Weird Substance.
-# Polyculture companions raise the yield, so each fertilizer gives more substance.
+# use_item(Items.Fertilizer) cuts 2 seconds off a plant's growing time but infects it, and an
+# infected plant turns half its harvest into Weird Substance. Only the carrots get fertilizer, and
+# polyculture companions multiply their yield, so each fertilizer gives as much substance as it can.
+# The rest is the same companion logic as farm_carrot.
 # Stops at the goal, or when the fertilizer runs out. Change goal to collect a different amount.
 clear()
 n = get_world_size()

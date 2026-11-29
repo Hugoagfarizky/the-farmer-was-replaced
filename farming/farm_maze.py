@@ -1,7 +1,13 @@
 # Maze: one maze per drone, reused until the treasure has been moved 300 times.
-# Each drone remembers the paths it has seen, so later trips take the shortest known route.
-# Reusing also skips harvesting, replanting, and growing a new maze for every treasure.
-# Stops at the leaderboard goal: 9863168 gold with drones, 616448 with a single drone.
+# Weird Substance on a bush grows a maze, and a treasure in it pays the maze's area times 2 per maze
+# upgrade. Using the same amount of substance on the treasure again pays it and moves it somewhere
+# else in the maze, up to 300 times, so one maze gives 301 treasures. Walls only ever disappear when
+# the treasure moves, so every path a drone has walked stays open. Each drone remembers the open
+# sides of every tile it has stood on: later trips first look for a route through those tiles
+# (walk_known), and only search the maze when no known route reaches the treasure.
+# The farm is split into one small maze per drone, so all drones collect at once.
+# Stops at the leaderboard goal: 9863168 gold with drones, 616448 with a single drone. Both are
+# 301 treasures from a full-farm maze at the top maze level (1024 * 301 * 32 and 64 * 301 * 32).
 clear()
 n = get_world_size()
 goal = 616448
@@ -67,6 +73,8 @@ def walk_known(known, tx, ty):
 		move(path[len(path) - 1 - k])
 	return True
 
+# Depth-first search that always tries the open side closest to the treasure first, and backs up
+# along its own trail at dead ends.
 def search(known, tx, ty):
 	seen = {(get_pos_x(), get_pos_y()): True}
 	back = []

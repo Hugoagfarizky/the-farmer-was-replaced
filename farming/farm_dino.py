@@ -1,7 +1,11 @@
 # Dinosaur: fill the farm with one tail, because bones pay the tail length squared.
-# The drone follows a loop through every tile so it cannot trap itself, and cuts corners
-# toward the apple while the tail still leaves enough room.
-# Stops at the leaderboard goal of 33488928 bones, which is one full 32x32 tail.
+# With the dinosaur hat on, every apple eaten grows the tail by one, and taking the hat off harvests
+# the tail. The drone can't move onto its own tail, so it follows a fixed loop through every tile
+# (make_order): up column 0, a snake through the other columns, and back along row 0. Following the
+# loop it can never trap itself. While the tail is still short it cuts corners toward the apple,
+# skipping ahead on the loop as long as it stays 30 tiles clear of the tail's end.
+# Stops at the leaderboard goal of 33488928 bones: 32 full tails, each 1023 long (1023 * 1023 * 32).
+# The loop needs an even farm side, which the 32x32 leaderboard farm has.
 clear()
 k = get_world_size()
 total = k * k
@@ -9,6 +13,7 @@ goal = 33488928
 want = total - 2
 moves = [(North, 0, 1), (East, 1, 0), (South, 0, -1), (West, -1, 0)]
 
+# order[(x, y)] is the tile's place on the loop, from 0 to total - 1.
 def make_order():
 	result = {}
 	for x in range(k):
@@ -25,6 +30,8 @@ def make_order():
 
 order = make_order()
 
+# One move along the loop toward the apple at loop place a. body holds the loop places under the
+# tail, oldest first. A shortcut is taken only if it doesn't pass the apple and keeps clear of the tail.
 def step(a, body, grew):
 	x = get_pos_x()
 	y = get_pos_y()
