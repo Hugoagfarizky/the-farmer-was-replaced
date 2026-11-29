@@ -1,4 +1,4 @@
-# Achievement: Coal Miner (mine a lot of coal).
+# Achievement: Coal Miner (mine 1,000 coal).
 # Coal sits in 1-block thick horizontal sheets inside the dirt, above the clay sheet.
 # Coal only pays when the drone digs straight into it, and every dig destroys the four
 # neighboring blocks at the same depth, coal included.

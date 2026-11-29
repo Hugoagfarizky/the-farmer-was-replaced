@@ -1,10 +1,14 @@
-# Achievement: Iron Miner (mine a lot of iron).
-# Every drone starts in its own spot spread across the farm and follows prospect_iron() to the closest
-# iron ore, until you stop it. Each call costs 1 coal, so a stock of coal from 7_coal_miner helps.
-# prospect_iron() returns None when the iron is straight below the drone, so then the drone digs down
-# toward it and mines it. Iron veins also run downward, so the next ore is often right below.
-# Coal and iron a drone lands on are mined on the way. Iron in a neighboring tile is reached without
-# prospecting, and without coal the drone digs down and only checks its neighbors.
+# Achievement: Iron Miner (mine 1,000 iron).
+# Every drone starts in its own spot spread across the farm and runs the same loop as 9_prospector,
+# until you stop it:
+#   - iron or coal under the drone: dig it, to collect it.
+#   - iron in one of the four neighboring tiles: move onto it, no prospecting needed.
+#   - otherwise, with coal: prospect_iron() and take the step toward the closest iron.
+#     None means the iron is straight below (or none is in range), so dig down.
+#   - otherwise, without coal: just dig down, checking the neighbors on the way.
+# Each prospect costs 1 coal, so a stock of coal from 7_coal_miner helps. Iron veins also extend
+# downward, and all blocks of a vein touch each other directly, so the next ore is often right below
+# or right beside the drone.
 clear()
 n = get_world_size()
 d = max_drones()
@@ -52,10 +56,7 @@ def worker(x, y):
 			else:
 				move(dr)
 
-count = 0
-for i in range(grid):
-	for j in range(grid):
-		if count > 0 and count < d:
-			spawn_drone(worker, i * space + space // 2, j * space + space // 2)
-		count += 1
+# Drone k takes grid cell k. The main drone keeps cell 0 for itself.
+for k in range(1, d):
+	spawn_drone(worker, (k // grid) * space + space // 2, (k % grid) * space + space // 2)
 worker(space // 2, space // 2)

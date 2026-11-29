@@ -1,4 +1,4 @@
-# Achievement: Rice Farmer (farm a lot of rice).
+# Achievement: Rice Farmer (harvest 1,000 rice).
 # Same start as 5_rice_terrace, then the rice is harvested and replanted over and over, until you stop it.
 # Phase 1: every drone digs each tile of its band of rows down to the clay sheet.
 # Phase 2: once every drone is done digging, every drone farms rice on its band:
