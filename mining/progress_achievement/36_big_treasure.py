@@ -1,5 +1,7 @@
 # Achievement: Big Treasure (use 200 treasure maps to find the treasure).
-# Same code as 35_treasure_map. Leave it running: every round finds one more treasure.
+# Same code as 35_treasure_map, with the dead ends cut out of each path like 37_treasure_master,
+# so every round walks fewer steps. The gold only depends on the map, not on the steps walked.
+# Leave it running: every round finds one more treasure.
 # How it works, following the treasure map scripts in Semy0nBu/the-farmer-was-replaced
 # (scripts/dlc/treasure_maps.py) and tmosest/TheFarmerWasReplaced (treasure_luz.py):
 # a treasure map lies under a layer of Grounds.Basalt. measure() on basalt gives the map's (x, y),
@@ -17,7 +19,8 @@
 set_world_size(5)
 n = get_world_size()
 
-CUT = False
+# True cuts the dead ends out of the path before walking it (see without_loops).
+CUT = True
 LETTER = {"N": North, "S": South, "E": East, "W": West}
 
 def goto(x, y):

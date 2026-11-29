@@ -17,6 +17,7 @@
 set_world_size(5)
 n = get_world_size()
 
+# True cuts the dead ends out of the path before walking it (see without_loops).
 CUT = True
 LETTER = {"N": North, "S": South, "E": East, "W": West}
 
