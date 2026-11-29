@@ -1,6 +1,7 @@
 # Achievement: Great Pyramid (find and restore a pyramid with a 29x29 base).
-# Same code as 31_pyramid on the full 32x32 farm. Every pyramid it finds gets restored, and the
-# log shows each one's side, so leave it running until a 29x29 one turns up.
+# Same code as 31_pyramid and 33_egyptologist, so running 33 long enough can earn this one too.
+# Every pyramid it finds gets restored, and the log shows each one's side,
+# so leave it running until a 29x29 one turns up.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
 # Filling every hole restores the pyramid: it disappears and a big sunflower grows in the middle,
