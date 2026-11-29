@@ -8,7 +8,7 @@ This is not an official project and is not affiliated with the game's developers
 
 - `farming/`: farming code
 - `mining/progress_achievement/`: my mining journey from the first dig to the last achievement, one achievement per file (see [mining/progress_achievement/README.md](mining/progress_achievement/README.md))
-- `mining/best/`: the best code for each mining item
+- `mining/best/`: the fastest code for each mining item (see [Mining code](#mining-code))
 - `sync.ps1`: copies code from the `MinerRun` save into the repo
 
 ## Farming code
@@ -27,6 +27,24 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 | `farm_dino` | Bone | 33,488,928 | None |
 
 `farm_weird` has no leaderboard. It collects 2,000,000 Weird Substance for running `farm_maze` on the real farm, or stops when the fertilizer runs out.
+
+## Mining code
+
+`mining/best/` has the fastest code for each item from The Miner Was Replaced. Every script runs until you stop it, and starts with `jump()` where the item allows it, which only works once per run. Most are copies of an achievement script in `mining/progress_achievement/`.
+
+| File | Produces | Method | Needs |
+|---|---|---|---|
+| `mine_block` | Block | Shallow columns, plus the Explosive Drill when it's unlocked | — |
+| `mine_coal` | Coal | Layer by layer through the coal sheets, plus-pattern digs | — |
+| `mine_rice` | Rice | Plant and harvest the clay sheet across the whole farm | — |
+| `mine_iron` | Iron | Follow `prospect_iron()` to the nearest vein | Coal |
+| `mine_quartz` | Quartz | Follow `prospect_quartz()` toward the nearest needle | Iron |
+| `mine_pumpkin` | Pumpkin | Dig until a petrified pumpkin cube, then mine all of it | — |
+| `mine_bamboo` | Bamboo | One drone per column, plucking fruit at the right height | Rice |
+| `mine_mushroom` | Mushroom | Push matching mushroom blocks onto each other | — |
+| `mine_dynamite` | Dynamite | Minesweeper solver on each dynamite stratum | — |
+| `mine_gold` | Gold | Treasure maps on a 5x5 farm, dead ends cut out of the path | — |
+| `mine_power` | Power | Find, measure, and restore pyramids, then harvest the sunflower | — |
 
 ## File naming
 
