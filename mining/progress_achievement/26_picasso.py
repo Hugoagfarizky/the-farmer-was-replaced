@@ -2,7 +2,8 @@
 # Every drone owns a band of rows and places one colored block on each tile per pass, in a
 # red, green, blue pattern, until you stop it. The whole farm rises one layer per pass, so the
 # columns stay level and nothing caves in. 23_builder, 24_big_builder, and 26_picasso run the same
-# code, so running one of them long enough can earn all three.
+# code, so running one of them long enough can earn all three. The main drone logs each finished
+# layer to output.txt, with roughly how many blocks the whole farm has placed so far.
 clear()
 n = get_world_size()
 d = max_drones()
@@ -21,6 +22,7 @@ def band_rows(k):
 def worker(y0, rows):
 	for i in range(y0):
 		move(North)
+	layers = 0
 	while True:
 		for r in range(rows):
 			for i in range(n):
@@ -29,6 +31,9 @@ def worker(y0, rows):
 			move(North)
 		for r in range(rows):
 			move(South)
+		layers += 1
+		if y0 == 0:
+			quick_print("layer", layers, "about", layers * n * n, "blocks placed")
 
 for k in range(1, d):
 	spawn_drone(worker, k * h, band_rows(k))

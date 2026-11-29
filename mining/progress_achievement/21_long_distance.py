@@ -5,18 +5,18 @@
 #   - Digging a mushroom gives nothing. Mushrooms survive digs next to them, but cave in when a
 #     neighboring column is more than 3 blocks deeper (stability 3).
 #   - A deep shaft makes the land around it cave in like a bowl, so a mushroom from the upper stratum
-#     can't just wait next to a shaft and be pushed in. It caves in first.
+#     can't wait next to a shaft to be pushed in at the bottom. It caves in first.
+#   - Digging the column beside a mushroom doesn't take away the block under it, so a mushroom never
+#     drops on its own. It only goes down when it is pushed onto a lower column.
 #
-#   - Removing the blocks next to a column doesn't take away the block under a mushroom, so a mushroom
-#     doesn't drop when the column beside it is dug.
-#
-# So this walks a mushroom down a staircase, until you stop it:
-#   1. Dig at B through the upper stratum. The four neighboring tiles keep their mushrooms.
-#   2. Push one neighbor's top mushroom M into B. M lands on B's column.
-#   3. Take turns with B and its neighbor E: dig the column M isn't on until its top is 3 below M,
-#      then push M across. M falls 2 levels, and its neighbor is never more than 3 deeper, so it doesn't cave in.
-#   4. In the lower stratum, stop digging as soon as the other column's top has M's type and push M
-#      onto it. They match and get harvested.
+# So this walks one mushroom M down a staircase between two columns, until you stop it:
+#   1. Dig a column B down through the upper stratum. The four neighboring tiles keep their mushrooms.
+#   2. Step onto a neighbor and push its top mushroom M into B. M lands on top of B's column.
+#   3. Take turns with B and a second neighbor E: dig the column M isn't on until its top is 3 below M,
+#      then push M across. M falls 2 levels, and its neighbor is never more than 3 deeper, so it
+#      doesn't cave in.
+#   4. Deep enough to be in the lower stratum, stop digging as soon as the other column's top has M's
+#      type and push M onto it. They match and get harvested.
 #   5. Clear the farm and try again somewhere else.
 # Every step is written to output.txt with quick_print, so a failed run shows what happened.
 n = get_world_size()
@@ -80,8 +80,6 @@ def attempt(bx, by):
 		return False
 
 	# Step 3: the staircase. M moves back and forth between B and its neighbor E, dropping 2 levels each time.
-	# Removing blocks next to a column doesn't take away the block under M (an earlier run showed that),
-	# so M only goes down by being pushed onto a lower column.
 	# Mushrooms above `low` may still belong to the upper stratum, so M must not land on its own type there.
 	low = get_pos_z() - 10
 	e = (k + 1) % 4
