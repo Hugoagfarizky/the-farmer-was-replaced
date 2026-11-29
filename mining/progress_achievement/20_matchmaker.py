@@ -8,15 +8,19 @@
 #      rounds the drone digs down from the surface instead.
 #   2. The farm is split into 4x8 tiles, one drone each. A drone uncovers its tile down to the stratum
 #      and records each column's top type and height.
-#   3. For each type that shows up at least twice, it takes the nearest pair. It walks one block toward
-#      the other one push at a time, first digging the next column, or filling it with dirt, so that
-#      each push drops the block exactly one level. When the block lands on its partner, both are
-#      harvested, and the next block below shows up for the next match.
+#   3. For each type that shows up at least twice, it takes the nearest pair and pushes the higher
+#      block toward the lower one, one tile at a time. Before each push it digs the next column, or
+#      fills it with dirt, until that column's top is one level below the block, so the block slides
+#      across at the same height. The partner is lower, so the last push drops the block onto it and
+#      both are harvested. The blocks under them show up for the next match.
+#      When both blocks are at the same height, the partner is first pushed aside into a column two
+#      levels lower, so it ends up one level below.
 #   4. Once no tile has a pair left, the farm is cleared and a new stratum is tried.
 # Every round's harvest goes to output.txt.
 ds = [North, East, South, West]
 xs = [0, 1, 0, -1]
 ys = [1, 0, -1, 0]
+# Only mushroom blocks at most WINDOW levels below the top of the stratum are tracked and matched.
 WINDOW = 4
 
 def go_to(x, y, size):
@@ -130,7 +134,7 @@ def snapshot(a, zs, cnt, ox, oy, width, height, floor):
 def go(index, ox, oy, width, size):
 	return go_to(ox + index % width, oy + index // width, size)
 
-# Brings the column under the drone to height z, digging it down or filling it with dirt.
+# Brings the top of the column under the drone to height z, digging it down or filling it with dirt.
 def prepare(z, a, zs, cnt, ox, oy, width, height, floor, size):
 	for step in range(128):
 		here = get_pos_z()
@@ -328,7 +332,7 @@ while True:
 		args = []
 		for y in range(0, size, 8):
 			for x in range(0, size, 4):
-				args.append((x, y, min(4, size - x), min(8, size - y), depth, WINDOW))
+				args.append((x, y, min(4, size - x), min(8, size - y), depth))
 		parallel(tile, args, size)
 	quick_print("round", rounds, "mushrooms gained", num_items(Items.Mushroom) - start)
 	clear()

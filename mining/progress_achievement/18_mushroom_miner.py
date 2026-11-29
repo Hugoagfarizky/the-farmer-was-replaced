@@ -88,10 +88,7 @@ def worker(x, y):
 			for i in range(3):
 				move(North)
 
-count = 0
-for i in range(grid):
-	for j in range(grid):
-		if count > 0 and count < d:
-			spawn_drone(worker, i * space + space // 2, j * space + space // 2)
-		count += 1
+# Drone k takes grid cell k. The main drone keeps cell 0 for itself.
+for k in range(1, d):
+	spawn_drone(worker, (k // grid) * space + space // 2, (k % grid) * space + space // 2)
 worker(space // 2, space // 2)
