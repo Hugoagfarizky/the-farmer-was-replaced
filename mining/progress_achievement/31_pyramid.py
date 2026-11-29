@@ -8,7 +8,8 @@
 #   2. Dig there down to the limestone to learn the foundation height.
 #   3. Dig every shaft down to that height and level the rest, never digging sand or limestone.
 #   4. Scan for sand and limestone, keep the piece touching the first hit, and work out its size and center.
-#   5. Count exactly which blocks are missing and place only those, bottom layer first.
+#   5. Count exactly which blocks are missing and place only those, bottom layer first,
+#      with every drone filling part of each layer.
 #   6. Harvest the sunflower, clear the farm, and start the next round.
 # Every round is written to output.txt.
 FILL = Grounds.Sand
@@ -128,6 +129,42 @@ def scan(k, zf):
 def offset(a, b):
 	return (a - b + n // 2) % n - n // 2
 
+# Places one FILL block on each tile in `tiles`.
+def place_tiles(tiles):
+	for t in tiles:
+		goto(t % n, t // n)
+		place(FILL)
+	return []
+
+# Splits the tiles into one chunk per drone and places them all at once.
+def place_batch(tiles):
+	if len(tiles) == 0:
+		return
+	chunk = (len(tiles) + d - 1) // d
+	drones = []
+	mine = []
+	k = 0
+	while k < len(tiles):
+		stop = k + chunk
+		if stop > len(tiles):
+			stop = len(tiles)
+		part = []
+		for t in range(k, stop):
+			part.append(tiles[t])
+		if k == 0:
+			mine = part
+		else:
+			dr = spawn_drone(place_tiles, part)
+			if dr == None:
+				for t in part:
+					mine.append(t)
+			else:
+				drones.append(dr)
+		k += chunk
+	place_tiles(mine)
+	for dr in drones:
+		wait_for(dr)
+
 # One round: find a pyramid, expose it, fill its holes, and harvest the sunflower.
 # Returns the side length of the pyramid, or 0 when none was restored.
 def one_pyramid():
@@ -214,19 +251,20 @@ def one_pyramid():
 			if need > have:
 				missing += need - have
 	quick_print("  blocks missing", missing)
-	placed = 0
+	# Every drone fills part of a layer at once. They wait for each other between layers,
+	# because sand needs the full layer below it.
 	for layer in range(1, levels + 1):
 		rad = levels - layer
+		todo = []
 		for dy in range(-rad, rad + 1):
 			for dx in range(-rad, rad + 1):
 				t = ((cy + dy) % n) * n + (cx + dx) % n
 				have = zf
 				if t in height:
 					have = height[t]
-				if have < zf + layer and placed < missing:
-					goto((cx + dx) % n, (cy + dy) % n)
-					place(FILL)
-					placed += 1
+				if have < zf + layer:
+					todo.append(t)
+		place_batch(todo)
 
 	goto(cx, cy)
 	power = num_items(Items.Power)
