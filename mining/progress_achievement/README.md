@@ -51,14 +51,14 @@ Each file is named after its achievement, with its place in the order in front, 
 | 41 | `41_relentless_miner` | Relentless Miner | Reach an accumulated depth of 100,000. | Drill upgrades | Code ready |
 | 42 | `42_big_miner` | Big Miner | Mine 500,000 blocks. | Drill upgrades | Code ready |
 | 43 | `43_miner_master` | Miner Master | Mine 1,000,000 blocks in 1 minute. | Drill upgrades | Code ready |
-| 44 | `44_big_coal_miner` | Big Coal Miner | Mine 500,000 coal. | Coal upgrades | |
-| 45 | `45_big_iron_miner` | Big Iron Miner | Mine 500,000 iron. | Iron upgrades | |
-| 46 | `46_big_quartz_miner` | Big Quartz Miner | Mine 500,000 quartz. | Quartz upgrades | |
-| 47 | `47_big_rice_farmer` | Big Rice Farmer | Harvest 1,000,000 rice. | Rice upgrades | |
-| 48 | `48_big_bamboo_farmer` | Big Bamboo Farmer | Harvest 1,000,000,000 bamboo. | Bamboo upgrades | |
-| 49 | `49_bamboo_master` | Bamboo Master | Mine 15,000,000 bamboo in one minute. | Bamboo upgrades | |
-| 50 | `50_big_mushroom` | Big Mushroom Miner | Harvest 500,000 mushrooms. | Mushroom upgrades | |
-| 51 | `51_big_dynamite` | Big Dynamite Miner | Mine 50,000,000 dynamite. | Dynamite upgrades | |
-| 52 | `52_professor` | Professor Pumpkin Paleontologist | Mine 500,000 petrified pumpkins. | Petrified Pumpkin upgrades | |
+| 44 | `44_big_coal_miner` | Big Coal Miner | Mine 500,000 coal. | Coal upgrades | Code ready |
+| 45 | `45_big_iron_miner` | Big Iron Miner | Mine 500,000 iron. | Iron upgrades | Code ready |
+| 46 | `46_big_quartz_miner` | Big Quartz Miner | Mine 500,000 quartz. | Quartz upgrades | Code ready |
+| 47 | `47_big_rice_farmer` | Big Rice Farmer | Harvest 1,000,000 rice. | Rice upgrades | Code ready |
+| 48 | `48_big_bamboo_farmer` | Big Bamboo Farmer | Harvest 1,000,000,000 bamboo. | Bamboo upgrades | Code ready |
+| 49 | `49_bamboo_master` | Bamboo Master | Mine 15,000,000 bamboo in one minute. | Bamboo upgrades | Code ready |
+| 50 | `50_big_mushroom` | Big Mushroom Miner | Harvest 500,000 mushrooms. | Mushroom upgrades | Code ready |
+| 51 | `51_big_dynamite` | Big Dynamite Miner | Mine 50,000,000 dynamite. | Dynamite upgrades | Code ready |
+| 52 | `52_professor` | Professor Pumpkin Paleontologist | Mine 500,000 petrified pumpkins. | Petrified Pumpkin upgrades | Code ready |
 
 The order is planned from the game's unlock tree and may change as I play. Goals are copied from the game's Steam achievement page. Which unlock each achievement needs is a guess for the later rows.
