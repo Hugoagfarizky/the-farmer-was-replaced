@@ -271,6 +271,65 @@ def nearest(state):
 				best = j
 	return best
 
+# Digs the tiles in `tiles` one by one and returns what it saw, as a flat list of
+# [tile, reading] pairs. A reading of -1 means live dynamite went off there, and -2 means the
+# stratum is solved (measure() returned None). A tile still covered by rock is dug down to the
+# dynamite first, so leftover rock is never mistaken for an explosion.
+def dig_tiles(tiles):
+	change_hat(Hats.Mining_Hat)
+	out = []
+	for j in tiles:
+		goto(j % n, j // n)
+		g = get_ground_type()
+		while g != Grounds.Dynamite and g != Grounds.Soot and g != Grounds.Bedrock:
+			dig()
+			g = get_ground_type()
+		if g == Grounds.Dynamite:
+			dig()
+		if get_ground_type() != Grounds.Soot:
+			out.append(j)
+			out.append(-1)
+			return out
+		v = measure()
+		if v == None:
+			out.append(j)
+			out.append(-2)
+			return out
+		out.append(j)
+		out.append(v)
+	return out
+
+# Splits the tiles into one chunk per drone, digs them all at once, and gathers the readings.
+def dig_batch(tiles):
+	# The tiles come in index order, so each chunk is a few neighboring rows.
+	chunk = (len(tiles) + d - 1) // d
+	drones = []
+	mine = []
+	k = 0
+	while k < len(tiles):
+		part = []
+		stop = k + chunk
+		if stop > len(tiles):
+			stop = len(tiles)
+		for t in range(k, stop):
+			part.append(tiles[t])
+		if k == 0:
+			mine = part
+		else:
+			dr = spawn_drone(dig_tiles, part)
+			if dr == None:
+				for t in part:
+					mine.append(t)
+			else:
+				drones.append(dr)
+		k += chunk
+	out = dig_tiles(mine)
+	for dr in drones:
+		res = wait_for(dr)
+		for t in res:
+			out.append(t)
+	return out
+
 # Returns True when the puzzle is solved, False when live dynamite went off.
 def solve():
 	nb = build_nb()
@@ -279,43 +338,43 @@ def solve():
 	for i in range(N):
 		state.append(0)
 		num.append(0)
-	j = (n // 2) * n + n // 2
+	batch = [(n // 2) * n + n // 2]
 	while True:
-		goto(j % n, j // n)
-		if get_ground_type() == Grounds.Dynamite:
-			dig()
-		if get_ground_type() != Grounds.Soot:
-			quick_print("  exploded at", j % n, j // n)
-			return False
-		v = measure()
-		if v == None:
-			return True
-		state[j] = 1
-		num[j] = v
-		if not wrap[0] and v > len(nb[j]):
-			wrap[0] = True
-			nb = build_nb()
-			quick_print("  counts wrap around the edge")
+		res = dig_batch(batch)
+		k = 0
+		while k < len(res):
+			j = res[k]
+			v = res[k + 1]
+			if v == -1:
+				quick_print("  exploded at", j % n, j // n)
+				return False
+			if v == -2:
+				return True
+			state[j] = 1
+			num[j] = v
+			if not wrap[0] and v > len(nb[j]):
+				wrap[0] = True
+				nb = build_nb()
+				quick_print("  counts wrap around the edge")
+			k += 2
+		batch = []
+		while len(batch) == 0:
+			if not simple(nb, state, num):
+				if not subset(nb, state, num):
+					g = guess(nb, state, num)
+					if g == None:
+						quick_print("  no unknown tiles left but not solved")
+						return False
+					batch.append(g)
+			if len(batch) == 0:
+				for i in range(N):
+					if state[i] == 3:
+						batch.append(i)
 		dug = 0
-		live = 0
 		for i in range(N):
 			if state[i] == 1:
 				dug += 1
-			elif state[i] == 2:
-				live += 1
-		if dug % 100 == 0:
-			quick_print("  dug", dug, "known live", live, "of", N)
-		j = nearest(state)
-		while j == None:
-			if simple(nb, state, num):
-				j = nearest(state)
-			elif subset(nb, state, num):
-				j = nearest(state)
-			else:
-				j = guess(nb, state, num)
-				if j == None:
-					quick_print("  no unknown tiles left but not solved")
-					return False
+		quick_print("  dug", dug, "next batch", len(batch))
 
 rounds = 0
 clear()
