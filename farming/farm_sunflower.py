@@ -1,6 +1,7 @@
 # Sunflower: plant the whole farm, then harvest from the most petals to the fewest.
 # Harvesting the largest sunflower pays 8x, so tiles are replanted only after a full round.
-# The bonus needs at least 10 sunflowers on the farm, so the last 9 stay standing.
+# The bonus needs at least 10 sunflowers on the farm, so the last 9 stay standing. They count
+# toward the next round, where they are measured again along with the new plants.
 # Each drone reports its tiles by petal count, so every round visits only matching tiles.
 # Stops at the leaderboard goal: 100000 power with drones, 10000 with a single drone.
 clear()
@@ -75,10 +76,17 @@ def run_round(lanes, petals):
 
 while num_items(Items.Power) < goal:
 	drones = []
+	extra = []
 	for i in range(1, d):
 		h = spawn_drone(plant_lane, i * n // d, (i + 1) * n // d)
-		drones.append(h)
+		if h == None:
+			extra.append(i)
+		else:
+			drones.append(h)
 	lanes = [plant_lane(0, n // d)]
+	# A lane whose drone couldn't be spawned is planted by the main drone instead.
+	for i in extra:
+		lanes.append(plant_lane(i * n // d, (i + 1) * n // d))
 	for h in drones:
 		lanes.append(wait_for(h))
 	remaining = 0

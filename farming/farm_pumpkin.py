@@ -1,5 +1,9 @@
 # Pumpkin: one giant pumpkin covering the whole farm, one lane of columns per drone.
-# Each drone revisits only the tiles that are still growing or dead.
+# Pumpkins that are all fully grown in a square merge into a giant pumpkin, and an n x n giant pays
+# n*n*6 pumpkins for n >= 6, so the whole farm as one giant pays the most. But a pumpkin has a 20%
+# chance to die when it is fully grown, and a dead one blocks the merge. So each drone keeps a list
+# of its tiles that are still growing or dead, replants the dead ones (planting removes a dead
+# pumpkin), and walks only that list until every tile is grown. Then one harvest takes it all.
 # Stops at the leaderboard goal: 200 million with drones, 10 million with a single drone.
 clear()
 n = get_world_size()

@@ -1,5 +1,8 @@
 # Cactus: plant the whole farm, sort rows and then columns in parallel, harvest once.
-# The harvest pays the square of the harvested tiles, so a full farm matters most.
+# Harvesting a grown cactus also harvests its neighbors when they are all in sorted order (smaller
+# or equal to the South and West, bigger or equal to the North and East), and it pays the number of
+# harvested cacti squared. A farm sorted by rows and then by columns stays sorted both ways, so one
+# harvest in the corner takes all of it. Both goals are exactly 32 full-farm harvests.
 # Stops at the leaderboard goal: 33554432 with drones, 131072 with a single drone.
 clear()
 n = get_world_size()
@@ -26,6 +29,9 @@ def goto(x, y):
 		for i in range(dy):
 			move(North)
 
+# Sorts one row or column with a cocktail shaker sort: a pass forward and a pass back, swapping
+# neighbors that are out of order. Everything past the last swap is already in place, so each pass
+# stops there. Returns the drone to the start of the line.
 def sort_line(fwd, back):
 	lo = 0
 	hi = n - 1
