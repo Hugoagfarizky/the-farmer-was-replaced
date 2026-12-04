@@ -3,8 +3,8 @@
 # Before copying it runs tools/check.py, and stops if the check finds a problem.
 # Files are written with Windows line endings, like the game writes them.
 # A file is skipped when the game's copy already has the same code.
-# A game file that has changes the repo doesn't have (it differs from the last commit too) is left
-# alone, so work done in the game is never lost. Run sync.ps1 first to bring it into the repo,
+# A game file that has changes the repo doesn't have (it differs from every committed version too)
+# is left alone, so work done in the game is never lost. Run sync.ps1 first to bring it into the repo,
 # or add -Force to overwrite it anyway.
 # Every game file that gets overwritten is backed up first, outside the save folder so the game
 # doesn't load it: ...\TheFarmerWasReplaced\DeployBackup\<SaveName>\<date-time>\
@@ -61,10 +61,18 @@ foreach ($folder in $sources) {
                 continue
             }
             if (-not $Force) {
-                # The game's copy is only safe to replace when it is an older version of the repo file.
+                # The game's copy is only safe to replace when it is an older version of the repo
+                # file, from any commit (a Steam Cloud sync can bring back a copy several commits old).
                 $gitPath = ($folder + "/" + $file.Name) -replace "\\", "/"
-                $committed = (& git -C $PSScriptRoot show "HEAD:$gitPath" 2>$null) -join "`n"
-                if ($LASTEXITCODE -ne 0 -or (Get-Plain $gameText) -ne (Get-Plain $committed)) {
+                $old = $false
+                foreach ($commit in @(& git -C $PSScriptRoot log --format=%h -- $gitPath 2>$null)) {
+                    $committed = (& git -C $PSScriptRoot show "${commit}:$gitPath" 2>$null) -join "`n"
+                    if ($LASTEXITCODE -eq 0 -and (Get-Plain $gameText) -eq (Get-Plain $committed)) {
+                        $old = $true
+                        break
+                    }
+                }
+                if (-not $old) {
                     Write-Output "  Kept, the game's copy has changes the repo doesn't: $($file.Name)"
                     $kept++
                     continue

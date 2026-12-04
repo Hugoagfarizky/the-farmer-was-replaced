@@ -28,6 +28,8 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 | `farm_maze` | Gold | 9,863,168 | 616,448 |
 | `farm_dino` | Bone | 33,488,928 | None |
 
+`farm_reset` is for the Fastest Reset leaderboard. It starts from a single plot with nothing unlocked and buys its way back to the leaderboard unlock, which costs 2,000,000 bones and 1,000,000 gold. A list at the top of the file sets the order of the unlocks, and the script reads every price with `get_cost()` and farms whatever is missing: hay, wood and carrots first, then pumpkins, cactus, power from sunflowers, Weird Substance from infected cactus, gold from mazes and bones from the dinosaur. It speeds up with more drones and a bigger farm along the way, and stops once the leaderboard is unlocked.
+
 `farm_weird` has no leaderboard. It collects 2,000,000 Weird Substance for running `farm_maze` on the real farm, or stops when the fertilizer runs out.
 
 ### Leaderboard runs
@@ -44,6 +46,7 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 | Sunflowers / Sunflowers_Single | `farm_sunflower` | — / — |
 | Maze / Maze_Single | `farm_maze` | — / — |
 | Dinosaur | `farm_dino` | — |
+| Fastest_Reset | `farm_reset` | — |
 
 ## Mining code
 
