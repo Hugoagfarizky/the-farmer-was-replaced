@@ -1,12 +1,16 @@
-# Fast bamboo farm. Same code as progress_achievement/48_big_bamboo_farmer.
+# Fast bamboo farm. Same code as progress_achievement/48_big_bamboo_farmer, plus the leaderboard goal.
 # Ported from tmosest/TheFarmerWasReplaced (bamboo.py, bamboo_parallel). Bamboo grows 1 block per
 # second but stops at each fruit until it is plucked, and harvesting pays the square of the pieces cut.
-# Every column has its own drone, walking north forever over bamboo planted on a checkerboard.
+# Every column has its own drone, walking north until the goal over bamboo planted on a checkerboard.
 # Planting bamboo costs rice, so keep a rice stock (47_big_rice_farmer).
-# Runs until you stop it.
 def LOG():
 	pass
 
+# Stops after harvesting 500,000,000 more bamboo, the goal of the Bamboo leaderboard,
+# which starts with none (25,000,000 on Bamboo_Single, which has a single drone).
+goal = num_items(Items.Bamboo) + 25000000
+if max_drones() > 1:
+	goal = num_items(Items.Bamboo) + 500000000
 n = get_world_size()
 heights = {}
 
@@ -41,14 +45,20 @@ def bamboo_cell(x, y):
 		hover(heights[(x, up_y)])
 
 def bamboo_column():
-	while True:
+	while num_items(Items.Bamboo) < goal:
 		bamboo_cell(get_pos_x(), get_pos_y())
 		move(North)
 		LOG()
+	return True
 
 clear()
 hover(15)
+helpers = []
 for i in range(n - 1):
-	if spawn_drone(bamboo_column):
+	dr = spawn_drone(bamboo_column)
+	if dr:
+		helpers.append(dr)
 		move(East)
 bamboo_column()
+for dr in helpers:
+	wait_for(dr)

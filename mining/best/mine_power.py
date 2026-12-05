@@ -1,11 +1,12 @@
-# Fast power farm from pyramids. Same code as progress_achievement/31_pyramid, plus
-# jump(Unlocks.Pyramid) on the first round (it works once per run), so the first pyramid is close.
+# Fast power farm from pyramids. Same code as progress_achievement/31_pyramid, plus the leaderboard
+# goal and jump(Unlocks.Pyramid) on the first round (it works once per run), so the first pyramid
+# is close.
 # The shafts start from wherever the drone is, so they also work right after the jump.
 # Pyramids are sand on a square limestone foundation with an odd side: a full layer the size of the
 # foundation, then layers 2 smaller each time up to a single block. They are found eroded, with holes.
 # Filling every hole restores the pyramid: it disappears and a big sunflower grows in the middle,
 # which gives power. Sand has to sit on limestone or on a full 3x3 of sand, so holes are filled
-# bottom layer first. Each round, until you stop it:
+# bottom layer first. Each round, until the goal:
 #   1. All drones dig shafts on a 4x4 grid, 25 levels at a time, until one reaches sand or limestone.
 #   2. Dig there down to the limestone to learn the foundation height.
 #   3. Dig every shaft down to that height and level the rest, never digging sand or limestone.
@@ -16,6 +17,11 @@
 #   6. Harvest the sunflower, clear the farm, and start the next round.
 # Every round is written to output.txt.
 FILL = Grounds.Sand
+# Stops after making 150,000 more power, the goal of the Pyramids leaderboard,
+# which starts with none (30,000 on Pyramids_Single, which has a single drone).
+goal = num_items(Items.Power) + 30000
+if max_drones() > 1:
+	goal = num_items(Items.Power) + 150000
 
 n = get_world_size()
 d = max_drones()
@@ -360,7 +366,7 @@ def one_pyramid():
 
 rounds = 0
 restored = 0
-while True:
+while num_items(Items.Power) < goal:
 	clear()
 	rounds += 1
 	if rounds == 1:

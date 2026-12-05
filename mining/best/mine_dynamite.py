@@ -1,7 +1,7 @@
 # Fast dynamite farm. The Minesweeper solver from 30_disposal_spec, started with a jump.
 # A dynamite stratum is Minesweeper: digging a dud shows the soot under it, and measure() on the soot
 # counts the live dynamite among its 8 neighbors. Every dud pays some dynamite, and a solved stratum
-# also pays the number of fully uncovered live blocks, squared. Runs until you stop it:
+# also pays the number of fully uncovered live blocks, squared. Runs until the goal:
 #   1. jump(Unlocks.Dynamite) lands right above a dynamite stratum (it works once per run).
 #   2. All drones dig shafts and level the farm down to the dynamite, never into it.
 #   3. One drone works out which tiles are safe from the soot numbers, and every drone digs the safe
@@ -9,6 +9,11 @@
 #      only when nothing is certain.
 #   4. Solved or blown up, the drones carry on down to the next stratum.
 # Every round's result goes to output.txt.
+# Stops after making 10,000,000 more dynamite, the goal of the Dynamite leaderboard,
+# which starts with none (100,000 on Dynamite_Single, which has a single drone).
+goal = num_items(Items.Dynamite) + 100000
+if max_drones() > 1:
+	goal = num_items(Items.Dynamite) + 10000000
 n = get_world_size()
 N = n * n
 d = max_drones()
@@ -415,7 +420,7 @@ def inconsistent(nb, state, num):
 				return True
 	return False
 
-# Returns True when the puzzle is solved, False when live dynamite went off.
+# Returns True when the puzzle is solved, False when live dynamite went off or the goal is reached.
 def solve():
 	nb = build_nb()
 	state = []
@@ -424,7 +429,7 @@ def solve():
 		state.append(0)
 		num.append(0)
 	batch = [(n // 2) * n + n // 2]
-	while True:
+	while num_items(Items.Dynamite) < goal:
 		res = dig_batch(batch)
 		k = 0
 		while k < len(res):
@@ -499,11 +504,13 @@ def solve():
 			if state[i] == 1:
 				dug += 1
 		quick_print("  dug", dug, "next batch", len(batch))
+	# The goal was reached partway through the stratum.
+	return False
 
 rounds = 0
 clear()
 jump(Unlocks.Dynamite)
-while True:
+while num_items(Items.Dynamite) < goal:
 	lower_farm()
 	rounds += 1
 	quick_print("round", rounds, "dynamite layer at z", get_pos_z())

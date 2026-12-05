@@ -50,7 +50,7 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 
 ## Mining code
 
-`mining/best/` has the fastest code for each item from The Miner Was Replaced. Every script runs until you stop it, and starts with `jump()` where the item allows it, which only works once per run. Most are copies of an achievement script in `mining/progress_achievement/`.
+`mining/best/` has the fastest code for each item from The Miner Was Replaced. Scripts start with `jump()` where the item allows it, which only works once per run. Most are copies of an achievement script in `mining/progress_achievement/`. Scripts with an underground leaderboard stop after making the leaderboard's amount, counted from what you had when they started. The rest run until you stop them.
 
 | File | Produces | Method | Needs |
 |---|---|---|---|
@@ -65,6 +65,22 @@ Each script targets one of the game's leaderboards and stops when it reaches the
 | `mine_dynamite` | Dynamite | Minesweeper solver on each dynamite stratum | — |
 | `mine_gold` | Gold | Treasure maps on a 5x5 farm, dead ends cut out of the path | — |
 | `mine_power` | Power | Find, measure, and restore pyramids, then harvest the sunflower | — |
+
+### Underground leaderboard runs
+
+`mine_leaderboard` starts an underground leaderboard run, the same way as `farm_leaderboard`. Set `BOARD` at the top of the file, for example `"Rice"` or `"Rice_Single"`, and run it in the game. On these boards the ground keeps giving the board's resource, for example only clay layers on Rice, and everything is unlocked with lots of power, except on Pyramids, where the power has to come from the pyramids.
+
+| Board | Script | Goal (multi / single drone) | Best time |
+|---|---|---|---|
+| Ores / Ores_Single | `mine_quartz` | 20,000 / 4,000 quartz | — / — |
+| Treasure_Map | `mine_gold` | 115,000 gold (8x8, one drone) | — |
+| Rice / Rice_Single | `mine_rice` | 2,000,000 / 100,000 rice | — / — |
+| Bamboo / Bamboo_Single | `mine_bamboo` | 500,000,000 / 25,000,000 bamboo | — / — |
+| Dynamite / Dynamite_Single | `mine_dynamite` | 10,000,000 / 100,000 dynamite | — / — |
+| Mushrooms / Mushrooms_Single | `mine_mushroom` | 240,000 / 30,000 mushrooms | — / — |
+| Pyramids / Pyramids_Single | `mine_power` | 150,000 / 30,000 power | — / — |
+
+There is no script yet for Fastest_Underground_Reset, which starts from nothing and has to unlock `Unlocks.Underground_Leaderboard`.
 
 ## File naming
 

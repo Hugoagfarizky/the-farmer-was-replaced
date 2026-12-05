@@ -1,13 +1,18 @@
-# Fast rice farm. Same code as progress_achievement/47_big_rice_farmer, which starts with a jump.
+# Fast rice farm. Same code as progress_achievement/47_big_rice_farmer, plus the leaderboard goal.
 # jump(Unlocks.Rice) lands within 3 blocks of the clay sheet on the first round (it works once per run).
 #
-# Same start as 5_rice_terrace, then the rice is harvested and replanted over and over, until you stop it.
+# Same start as 5_rice_terrace, then the rice is harvested and replanted over and over, until the goal.
 # Phase 1: every drone digs each tile of its band of rows down to the clay sheet.
 # Phase 2: once every drone is done digging, every drone farms rice on its band:
 #   Clay -> plant -> Rice_Terrace (growing) -> Dry_Rice_Terrace (grown)
 #   -> harvest -> dig the dry block -> Clay below -> plant again.
 # The clay sheet is only a few blocks thick. A tile is used up when there is no clay under the dry block.
 # Once every tile of every band is used up, the farm is cleared and both phases start again on a fresh sheet.
+# Stops after making 2,000,000 more rice, the goal of the Rice leaderboard, which starts with none
+# (100,000 on Rice_Single, which has a single drone). On a normal farm that is a long run.
+goal = num_items(Items.Rice) + 100000
+if max_drones() > 1:
+	goal = num_items(Items.Rice) + 2000000
 n = get_world_size()
 d = max_drones()
 if d > n:
@@ -41,7 +46,7 @@ def farm_band(y0, rows):
 	for i in range(rows * n):
 		used.append(False)
 	left = rows * n
-	while left > 0:
+	while left > 0 and num_items(Items.Rice) < goal:
 		k = 0
 		for r in range(rows):
 			for i in range(n):
@@ -73,7 +78,7 @@ def run(task):
 	return drones
 
 jumped = False
-while True:
+while num_items(Items.Rice) < goal:
 	clear()
 	# jump() works once per run, so only the first round starts right at the rice.
 	if not jumped:

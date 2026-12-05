@@ -1,6 +1,6 @@
-# Fast gold farm from treasure maps. Same code as progress_achievement/36_big_treasure, plus
-# jump(Unlocks.Treasure_Map) on the first round (it works once per run), which lands right above
-# the basalt instead of digging down from the surface.
+# Fast gold farm from treasure maps. Same code as progress_achievement/36_big_treasure, plus the
+# leaderboard goal and jump(Unlocks.Treasure_Map) on the first round (it works once per run), which
+# lands right above the basalt instead of digging down from the surface.
 # How it works, following the treasure map scripts in Semy0nBu/the-farmer-was-replaced
 # (scripts/dlc/treasure_maps.py) and tmosest/TheFarmerWasReplaced (treasure_luz.py):
 # a treasure map lies under a layer of Grounds.Basalt. measure() on basalt gives the map's (x, y),
@@ -9,12 +9,15 @@
 # path the whole way, and a chest (Entities.Underground_Treasure) at the end gives gold.
 # Only one column may be dug before the hunt: digging other columns breaks the path.
 #
-# Each round, until you stop it:
+# Each round, until the goal:
 #   1. The farm is shrunk to 5x5 with set_world_size(5), so the map is never far away.
 #   2. Helper drones dig the starting column together down to z -66, then the main drone digs on
 #      to the basalt, reads the map position, walks there, and digs down to the map.
 #   3. It follows the path and harvests the chest, then the farm is cleared for the next round.
 # Every round is written to output.txt.
+# Stops after finding 115,000 more gold, the goal of the Treasure_Map leaderboard, which starts with
+# none (an 8x8 farm with a single drone and lots of treasure maps).
+goal = num_items(Items.Gold) + 115000
 set_world_size(5)
 n = get_world_size()
 
@@ -133,7 +136,7 @@ def one_round():
 
 rounds = 0
 total = 0
-while True:
+while num_items(Items.Gold) < goal:
 	clear()
 	rounds += 1
 	if rounds == 1:

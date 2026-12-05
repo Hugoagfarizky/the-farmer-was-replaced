@@ -3,7 +3,7 @@
 #
 # Mushroom blocks of the same type (measure() gives 0 to 5) are harvested when one lands on the other.
 # push(direction) slides the mushroom under the drone sideways, and it falls if the column it moves
-# into is lower. Runs until you stop it:
+# into is lower. Runs until the goal:
 #   1. jump(Unlocks.Mushrooms) lands right above a mushroom stratum (it works once per run).
 #      Every drone takes rows and digs each tile down to the top of the stratum.
 #   2. A couple of tiles are dug out, to leave gaps for blocks to slide into.
@@ -15,6 +15,11 @@
 #      When too few tiles find one, the farm is cleared and every tile digs down from the surface.
 # Every stratum's harvest goes to output.txt.
 SACRIFICE = 2
+# Stops after harvesting 240,000 more mushrooms, the goal of the Mushrooms leaderboard,
+# which starts with none (30,000 on Mushrooms_Single, which has a single drone).
+goal = num_items(Items.Mushroom) + 30000
+if max_drones() > 1:
+	goal = num_items(Items.Mushroom) + 240000
 n = get_world_size()
 dirs = [East, West, North, South]
 
@@ -117,7 +122,7 @@ jump(Unlocks.Mushrooms)
 to_mushroom()
 split(flatten, 0, n, 0)
 stratum = 1
-while True:
+while num_items(Items.Mushroom) < goal:
 	zc = get_pos_z()
 	start = num_items(Items.Mushroom)
 	for i in range(SACRIFICE):
@@ -125,7 +130,7 @@ while True:
 		dig()
 	turn = 0
 	pairs = 3
-	while pairs > 2 or turn < 3:
+	while (pairs > 2 or turn < 3) and num_items(Items.Mushroom) < goal:
 		pairs = split(sweep, 0, n, turn)
 		turn += 1
 	quick_print("stratum", stratum, "mushrooms gained", num_items(Items.Mushroom) - start, "total", num_items(Items.Mushroom))
